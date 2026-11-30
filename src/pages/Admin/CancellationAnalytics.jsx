@@ -14,7 +14,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import {
   RefreshCw, Loader2, Search, X, Download, ChevronDown, MapPin, TrainFront,
-  Ticket, Users, Layers, Wallet, IndianRupee, User, Phone, Mail, MessageSquare, Copy, Check, Upload, BadgeCheck, Clock,
+  Ticket, Users, Layers, Wallet, IndianRupee, User, Phone, Mail, MessageSquare, Copy, Check, Upload, BadgeCheck, Clock, CalendarDays,
 } from "lucide-react";
 import { TourAdminContext } from "../../context/TourAdminContext"; // ⚙️ path check pannunga
 
@@ -23,7 +23,7 @@ const pad = (n) => String(n).padStart(2, "0");
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const PRESETS = [
-  { key: "all", label: "All time", range: () => ["", ""] },
+  { key: "all", label: "All dates", range: () => ["", ""] },
   { key: "month", label: "This month", range: () => { const t = new Date(); return [ymd(new Date(t.getFullYear(), t.getMonth(), 1)), ymd(t)]; } },
   { key: "last", label: "Last month", range: () => { const t = new Date(); return [ymd(new Date(t.getFullYear(), t.getMonth() - 1, 1)), ymd(new Date(t.getFullYear(), t.getMonth(), 0))]; } },
   { key: "year", label: "This year", range: () => { const t = new Date(); return [ymd(new Date(t.getFullYear(), 0, 1)), ymd(t)]; } },
@@ -233,14 +233,14 @@ const MultiSelect = ({ label, allLabel, options, value, onChange }) => {
               const head = o.group && o.group !== options[oi - 1]?.group;
               return (
                 <React.Fragment key={o.value}>
-                {head && <p className="mt-1 border-t border-[#EEF0F4] px-3 pb-1 pt-2 text-[10.5px] font-bold text-[#B45F06] first:mt-0 first:border-t-0">{o.group}</p>}
-                <button type="button" role="menuitemcheckbox" aria-checked={on} onClick={() => toggle(o.value)}
-                  className={`flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-[#F5F6FA] ${on ? "font-semibold text-[#1D2340]" : "text-[#5B6280]"}`}>
-                  <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${on ? "border-[#2F5BD3] bg-[#2F5BD3]" : "border-[#C5C9DA] bg-white"}`}>
-                    {on && <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="#fff" strokeWidth="2.2"><path d="M2.5 6.2l2.3 2.3 4.7-5" /></svg>}
-                  </span>
-                  <span className="truncate">{o.label}</span>
-                </button>
+                  {head && <p className="mt-1 border-t border-[#EEF0F4] px-3 pb-1 pt-2 text-[10.5px] font-bold text-[#B45F06] first:mt-0 first:border-t-0">{o.group}</p>}
+                  <button type="button" role="menuitemcheckbox" aria-checked={on} onClick={() => toggle(o.value)}
+                    className={`flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-[#F5F6FA] ${on ? "font-semibold text-[#1D2340]" : "text-[#5B6280]"}`}>
+                    <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${on ? "border-[#2F5BD3] bg-[#2F5BD3]" : "border-[#C5C9DA] bg-white"}`}>
+                      {on && <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="#fff" strokeWidth="2.2"><path d="M2.5 6.2l2.3 2.3 4.7-5" /></svg>}
+                    </span>
+                    <span className="truncate">{o.label}</span>
+                  </button>
                 </React.Fragment>
               );
             })}
@@ -751,29 +751,41 @@ function buildPdfHtml({ filterText, hero, sections, tiers, groups, charts, note,
   const tierChart = (ttl, sub, list2) => {
     const items = list2.map((t) => { const [c1, c2] = TIER_GRAD(t.percentage, isSpecialTier(t)); return { label: t.label, sub: isSpecialTier(t) ? `${t.tnr} TNRs` : `${t.percentage}% · ${t.tnr} TNRs`, value: t.trav, c1, c2 }; });
     const tp = list2.filter((t) => !isSpecialTier(t)).reduce((b, t) => (t.trav > (b?.trav || 0) ? t : b), null);
-    return { title: ttl, sub, body: pdfBars(items, { W: 1000, H: 380 }),
-      stats: [["Travellers", list2.reduce((a, t) => a + t.trav, 0), "#2E7D32"], ["TNRs", list2.reduce((a, t) => a + t.tnr, 0), "#0284C7"], tp?.trav ? ["Most cancelled tier", `${tp.label} · ${tp.trav}`, "#E11D48", true] : null] };
+    return {
+      title: ttl, sub, body: pdfBars(items, { W: 1000, H: 380 }),
+      stats: [["Travellers", list2.reduce((a, t) => a + t.trav, 0), "#2E7D32"], ["TNRs", list2.reduce((a, t) => a + t.tnr, 0), "#0284C7"], tp?.trav ? ["Most cancelled tier", `${tp.label} · ${tp.trav}`, "#E11D48", true] : null]
+    };
   };
   const chartList = [
     ...(tierSplit
       ? [tierChart("Tier-wise · Advance only paid", "Cancelled with only the advance paid", tierSplit.advance), tierChart("Tier-wise · Fully paid", "Cancelled after the balance was paid", tierSplit.full)]
-      : [{ title: "Tier-wise cancellations", sub: "Travellers cancelled in each cancellation tier", body: pdfBars(tierItems, { W: 1000, H: 380 }),
-        stats: [["Travellers", tiers.reduce((a, t) => a + t.trav, 0), "#2E7D32"], ["TNRs", groups.length, "#0284C7"], top?.trav ? ["Most cancelled tier", `${top.label} · ${top.trav}`, "#E11D48", true] : null] }]),
-    { title: "Who cancelled", sub: "Cancelled travellers by gender", body: pdfDonut([
+      : [{
+        title: "Tier-wise cancellations", sub: "Travellers cancelled in each cancellation tier", body: pdfBars(tierItems, { W: 1000, H: 380 }),
+        stats: [["Travellers", tiers.reduce((a, t) => a + t.trav, 0), "#2E7D32"], ["TNRs", groups.length, "#0284C7"], top?.trav ? ["Most cancelled tier", `${top.label} · ${top.trav}`, "#E11D48", true] : null]
+      }]),
+    {
+      title: "Who cancelled", sub: "Cancelled travellers by gender", body: pdfDonut([
         { label: "Male", value: g.Male, c1: "#6366F1", c2: "#A78BFA" },
         { label: "Female", value: g.Female, c1: "#EC4899", c2: "#F9A8D4" },
         { label: "Other", value: g.Other, c1: "#64748B", c2: "#CBD5E1" },
       ], gTot, "travellers", 300),
-      stats: [["Male", g.Male, "#6366F1"], ["Female", g.Female, "#EC4899"], ["Other", g.Other, "#64748B"]] },
-    { title: "Month by month", sub: "TNRs and travellers cancelled, by approved date", legend: [["#6366F1", "TNRs"], ["#E11D48", "Travellers"]], body: pdfMonth(charts.month, { W: 1000, H: 400 }),
-      stats: [["Months", charts.month.length, "#2E7D32"], ["Travellers", charts.month.reduce((a, m) => a + m.trav, 0), "#E11D48"], peakMonth?.trav ? ["Highest month", `${peakMonth.label} · ${peakMonth.trav}`, "#4F46E5", true] : null] },
-    { title: "Where the money went", sub: "GV vs IRCTC cancellation (tour booking)", legend: [["#D97706", "GV"], ["#0284C7", "IRCTC"]], body: pdfDonut([
+      stats: [["Male", g.Male, "#6366F1"], ["Female", g.Female, "#EC4899"], ["Other", g.Other, "#64748B"]]
+    },
+    {
+      title: "Month by month", sub: "TNRs and travellers cancelled, by approved date", legend: [["#6366F1", "TNRs"], ["#E11D48", "Travellers"]], body: pdfMonth(charts.month, { W: 1000, H: 400 }),
+      stats: [["Months", charts.month.length, "#2E7D32"], ["Travellers", charts.month.reduce((a, m) => a + m.trav, 0), "#E11D48"], peakMonth?.trav ? ["Highest month", `${peakMonth.label} · ${peakMonth.trav}`, "#4F46E5", true] : null]
+    },
+    {
+      title: "Where the money went", sub: "GV vs IRCTC cancellation (tour booking)", legend: [["#D97706", "GV"], ["#0284C7", "IRCTC"]], body: pdfDonut([
         { label: "GV cancellation", value: charts.gv, c1: "#D97706", c2: "#FCD34D", fmt: inr },
         { label: "IRCTC cancellation", value: charts.irctc, c1: "#0284C7", c2: "#7DD3FC", fmt: inr },
       ], inr(charts.gv + charts.irctc), "total", 300),
-      stats: [["GV cancellation", inr(charts.gv), "#D97706"], ["IRCTC cancellation", inr(charts.irctc), "#0284C7"], ["Total cancellation", inr(charts.gv + charts.irctc), "#BE123C", true]] },
-    { title: "Tours with the most cancellations", sub: "Travellers cancelled and total cancellation amount", body: `<div class="tours">${pdfTours(charts.tours)}</div>`,
-      stats: charts.tours[0] ? [["Tours", charts.tours.length, "#2E7D32"], ["Top tour", `${charts.tours[0].name} · ${charts.tours[0].trav}`, "#E11D48", true]] : [] },
+      stats: [["GV cancellation", inr(charts.gv), "#D97706"], ["IRCTC cancellation", inr(charts.irctc), "#0284C7"], ["Total cancellation", inr(charts.gv + charts.irctc), "#BE123C", true]]
+    },
+    {
+      title: "Tours with the most cancellations", sub: "Travellers cancelled and total cancellation amount", body: `<div class="tours">${pdfTours(charts.tours)}</div>`,
+      stats: charts.tours[0] ? [["Tours", charts.tours.length, "#2E7D32"], ["Top tour", `${charts.tours[0].name} · ${charts.tours[0].trav}`, "#E11D48", true]] : []
+    },
   ];
   const chartPages = chartList.map((c, i) => `<section class="page">${head(`Charts · ${i + 1} of ${chartList.length}`)}
       <div class="chart">
@@ -1127,26 +1139,26 @@ const RoadMap = ({ g }) => {
         <span>Booking road map</span><span className="font-normal text-[#9AA0B8]">{steps.length} steps, in date order</span>
       </p>
       <div>
-      <ol className="flex flex-col gap-3 xl:grid xl:grid-cols-6 xl:gap-x-0 xl:gap-y-4">
-        {steps.map((st, i) => {
-          const [c1, c2, I] = ROAD[st.kind] || ROAD.book;
-          const tc = st.tier && !isSpecialTier(st.tier) ? TIER_GRAD(st.tier.percentage) : null;
-          return (
-            <li key={st.key} className="relative flex min-w-0 flex-1 gap-2.5 xl:flex-col xl:items-center xl:gap-1.5 xl:px-1 xl:text-center">
-              {i < steps.length - 1 && <span className={`absolute left-[13px] top-7 h-[calc(100%-4px)] w-0.5 xl:left-1/2 xl:top-[13px] xl:h-0.5 xl:w-full ${i % 6 === 5 ? "xl:hidden" : ""}`} style={{ background: `linear-gradient(90deg, ${c1}55, ${(ROAD[steps[i + 1].kind] || ROAD.book)[0]}55)` }} />}
-              <span className="relative z-[1] flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white ring-4 ring-white" style={{ background: `linear-gradient(135deg, ${c1}, ${c2})` }}>
-                <I className="h-3.5 w-3.5" />
-              </span>
-              <span className="min-w-0 xl:w-full">
-                <span className="block text-[11.5px] font-bold" style={{ color: c1 }}>{st.title}</span>
-                <span className="block text-[10.5px] text-[#5B6280]">{st.date ? fmtDate(st.date) : st.kind === "due" ? "Not paid" : "Date not saved"}</span>
-                {st.sub && <span className="block break-words text-[10.5px] leading-snug text-[#9AA0B8] xl:line-clamp-3" title={st.sub}>{st.sub}</span>}
-                {st.tier && <span className="mt-0.5 inline-block rounded-full px-1.5 text-[10px] font-bold" style={{ background: `${(tc || ["#64748B"])[0]}14`, color: (tc || ["#64748B"])[0] }}>{st.tier.label}{tc ? ` · ${st.tier.percentage}%` : ""}</span>}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+        <ol className="flex flex-col gap-3 xl:grid xl:grid-cols-6 xl:gap-x-0 xl:gap-y-4">
+          {steps.map((st, i) => {
+            const [c1, c2, I] = ROAD[st.kind] || ROAD.book;
+            const tc = st.tier && !isSpecialTier(st.tier) ? TIER_GRAD(st.tier.percentage) : null;
+            return (
+              <li key={st.key} className="relative flex min-w-0 flex-1 gap-2.5 xl:flex-col xl:items-center xl:gap-1.5 xl:px-1 xl:text-center">
+                {i < steps.length - 1 && <span className={`absolute left-[13px] top-7 h-[calc(100%-4px)] w-0.5 xl:left-1/2 xl:top-[13px] xl:h-0.5 xl:w-full ${i % 6 === 5 ? "xl:hidden" : ""}`} style={{ background: `linear-gradient(90deg, ${c1}55, ${(ROAD[steps[i + 1].kind] || ROAD.book)[0]}55)` }} />}
+                <span className="relative z-[1] flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white ring-4 ring-white" style={{ background: `linear-gradient(135deg, ${c1}, ${c2})` }}>
+                  <I className="h-3.5 w-3.5" />
+                </span>
+                <span className="min-w-0 xl:w-full">
+                  <span className="block text-[11.5px] font-bold" style={{ color: c1 }}>{st.title}</span>
+                  <span className="block text-[10.5px] text-[#5B6280]">{st.date ? fmtDate(st.date) : st.kind === "due" ? "Not paid" : "Date not saved"}</span>
+                  {st.sub && <span className="block break-words text-[10.5px] leading-snug text-[#9AA0B8] xl:line-clamp-3" title={st.sub}>{st.sub}</span>}
+                  {st.tier && <span className="mt-0.5 inline-block rounded-full px-1.5 text-[10px] font-bold" style={{ background: `${(tc || ["#64748B"])[0]}14`, color: (tc || ["#64748B"])[0] }}>{st.tier.label}{tc ? ` · ${st.tier.percentage}%` : ""}</span>}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </div>
   );
@@ -1206,7 +1218,7 @@ const AmountCard = ({ r, filtered }) => {
         </p>
       </div>
       <div className="space-y-3 p-4 text-[12.5px]">
-                <div className="space-y-1.5">
+        <div className="space-y-1.5">
           <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 text-[#5B6280]"><span className="h-2.5 w-2.5 rounded-sm bg-[#F59E0B]" />GV cancellation <span className="text-[10.5px] text-[#9AA0B8]">(incl. remarks)</span></span><b className="tabular-nums text-[#B45309]">{inr(gv)}</b></p>
           <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 text-[#5B6280]"><span className="h-2.5 w-2.5 rounded-sm bg-[#0EA5E9]" />IRCTC cancellation</span><b className="tabular-nums text-[#0369A1]">{inr(ir)}</b></p>
           <p className="flex items-center justify-between gap-2 border-t border-dashed border-[#E3E6F0] pt-1.5"><span className="font-semibold text-[#1D2340]">Total cancellation <span className="text-[10.5px] font-normal text-[#9AA0B8]">(whole TNR)</span></span><b className="tabular-nums text-[#BE123C]">{inr(r.amounts.total)}</b></p>
@@ -1249,8 +1261,6 @@ const CancellationAnalytics = () => {
   const [cat, setCat] = useState("advance");
   const [preset, setPreset] = useState("all");
   const [[from, to], setRange] = useState(["", ""]);
-  const [year, setYear] = useState([]); // multi-select — ellaam array
-  const [month, setMonth] = useState([]);
   const [gender, setGender] = useState([]);
   const [tier, setTier] = useState([]);
   const [q, setQ] = useState("");
@@ -1314,7 +1324,7 @@ const CancellationAnalytics = () => {
     const t = tourQ.trim().toLowerCase();
     return tourOptions.filter((o) => !selTours.some((s) => s.id === o.id) && (!t || o.name.toLowerCase().includes(t)));
   }, [tourOptions, tourQ, selTours]);
-  const years = useMemo(() => [...new Set(all.map((r) => new Date(r.approvedOn).getFullYear()).filter(Boolean))].sort((a, b) => b - a), [all]);
+
 
   // Gender filter — traveller level
   const travOf = useCallback((r) => (gender.length ? r.travellers.filter((t) => gender.includes(normG(t.gender))) : r.travellers), [gender]);
@@ -1329,9 +1339,6 @@ const CancellationAnalytics = () => {
       const d = dayOf(r.approvedOn);
       if (from && d < from) return false;
       if (to && d > to) return false;
-      const dt = new Date(r.approvedOn);
-      if (year.length && !year.includes(dt.getFullYear())) return false;
-      if (month.length && !month.includes(dt.getMonth() + 1)) return false;
       if (tourIds.size && !tourIds.has(r.tourId)) return false;
       if (gender.length && !r.travellers.some((t) => gender.includes(normG(t.gender)))) return false;
       if (term) {
@@ -1341,7 +1348,7 @@ const CancellationAnalytics = () => {
       }
       return true;
     };
-  }, [from, to, year, month, selTours, gender, q]);
+  }, [from, to, selTours, gender, q]);
   const base = useMemo(() => all.filter((r) => (cat === "all" || r.category === cat) && passes(r)), [all, cat, passes]);
   // Indha tab la illaama matha tab la match aagura travellers (hint ku)
   const otherTab = useMemo(() => {
@@ -1397,9 +1404,9 @@ const CancellationAnalytics = () => {
   const catCount = (k) => (k === "all" ? all.length : all.filter((r) => r.category === k).length);
 
   // ─── Filter helpers ───
-  const filtersOn = preset !== "all" || from || to || year.length || month.length || gender.length || tier.length || q || selTours.length;
+  const filtersOn = preset !== "all" || from || to || gender.length || tier.length || q || selTours.length;
   const clearFilters = () => {
-    setPreset("all"); setRange(["", ""]); setYear([]); setMonth([]);
+    setPreset("all"); setRange(["", ""]);
     setGender([]); setTier([]); setQ(""); setSelTours([]); setTourQ("");
   };
   const addTours = (arr) => { setSelTours((p) => [...p, ...arr.filter((o) => !p.some((s) => s.id === o.id))]); setTourQ(""); setTourDrop(false); };
@@ -1584,9 +1591,7 @@ const CancellationAnalytics = () => {
   const filterText = () => {
     const p = [catInfo.label];
     if (from || to) p.push(`${from ? fmtDate(from) : "Start"} – ${to ? fmtDate(to) : "Today"}`);
-    else p.push(PRESETS.find((x) => x.key === preset)?.label || "All time");
-    if (year.length) p.push([...year].sort().join(", "));
-    if (month.length) p.push([...month].sort((a, b) => a - b).map((m) => MONTHS[m - 1]).join(", "));
+    else p.push(PRESETS.find((x) => x.key === preset)?.label || "All dates");
     if (gender.length) p.push(gender.join(", "));
     if (tier.length) p.push(tier.map((v) => {
       const [c, k] = v.includes("|") ? v.split("|") : [null, v];
@@ -1609,22 +1614,28 @@ const CancellationAnalytics = () => {
         ["💰", "Total cancellation", inr(sumTotal), "#B91C1C", "#F43F5E"],
       ],
       sections: [
-        { title: "Cancellation amount (tour booking)", color: "#B91C1C", items: [
-          ["₹", "GV cancellation", inr(sumGv), "#FEF3C7", "#B45309"],
-          ["🎫", "IRCTC cancellation", inr(sumIr), "#E0F2FE", "#0369A1"],
-          ["💰", "Total cancellation", inr(sumTotal), "#FEE2E2", "#B91C1C"],
-        ] },
-        { title: "Travellers", color: "#0E7490", items: [
-          ["❌", "Cancelled", travTotal, "#FEE2E2", "#B91C1C"],
-          ["🛑", "Trip cancelled", tripTrav, "#FEF3C7", "#92400E"],
-          ["👨", "Male", genderCounts.Male, "#E0E7FF", "#4338CA"],
-          ["👩", "Female", genderCounts.Female, "#FCE7F3", "#9D174D"],
-          ["🧑", "Other", genderCounts.Other, "#F1F5F9", "#334155"],
-        ] },
-        { title: "Tiers (travellers)", color: "#6D28D9", items: tierShown.slice(0, 7).map((t) => {
-          const [c1] = TIER_GRAD(t.percentage, isSpecialTier(t));
-          return ["⏱", isSpecialTier(t) ? t.label : `${t.label} · ${t.percentage}%`, t.trav, `${c1}1A`, c1];
-        }) },
+        {
+          title: "Cancellation amount (tour booking)", color: "#B91C1C", items: [
+            ["₹", "GV cancellation", inr(sumGv), "#FEF3C7", "#B45309"],
+            ["🎫", "IRCTC cancellation", inr(sumIr), "#E0F2FE", "#0369A1"],
+            ["💰", "Total cancellation", inr(sumTotal), "#FEE2E2", "#B91C1C"],
+          ]
+        },
+        {
+          title: "Travellers", color: "#0E7490", items: [
+            ["❌", "Cancelled", travTotal, "#FEE2E2", "#B91C1C"],
+            ["🛑", "Trip cancelled", tripTrav, "#FEF3C7", "#92400E"],
+            ["👨", "Male", genderCounts.Male, "#E0E7FF", "#4338CA"],
+            ["👩", "Female", genderCounts.Female, "#FCE7F3", "#9D174D"],
+            ["🧑", "Other", genderCounts.Other, "#F1F5F9", "#334155"],
+          ]
+        },
+        {
+          title: "Tiers (travellers)", color: "#6D28D9", items: tierShown.slice(0, 7).map((t) => {
+            const [c1] = TIER_GRAD(t.percentage, isSpecialTier(t));
+            return ["⏱", isSpecialTier(t) ? t.label : `${t.label} · ${t.percentage}%`, t.trav, `${c1}1A`, c1];
+          })
+        },
       ],
       tiers: tierShown,
       facts: { gv: sumGv, irctc: sumIr, total: sumTotal, trav: travTotal, trip: tripTrav, male: genderCounts.Male, female: genderCounts.Female, other: genderCounts.Other },
@@ -1687,12 +1698,12 @@ const CancellationAnalytics = () => {
     <div className="min-h-screen w-full min-w-0 flex-1 bg-[#F5F6FA] p-3 pt-16 sm:p-6 sm:pt-16 lg:pt-6">
       <div className="mx-auto max-w-7xl">
         {/* Header */}
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-5 flex flex-col items-center gap-4 text-center">
           <div>
-            <h1 className="text-[28px] font-bold leading-tight tracking-tight text-[#1D2340]">Cancellations</h1>
+            <h1 className="text-2xl font-bold leading-tight tracking-tight text-[#1D2340] sm:text-[28px]">Cancellation Analytics</h1>
             <p className="mt-1 text-sm text-[#5B6280]">How close to departure people cancel, and what it cost</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <div role="tablist" className="inline-flex rounded-xl bg-[#E6E8F1] p-1">
               {CATS.map((c) => (
                 <button key={c.key} type="button" role="tab" aria-selected={cat === c.key} onClick={() => setCat(c.key)} title={c.hint}
@@ -1714,13 +1725,23 @@ const CancellationAnalytics = () => {
         {/* Filters */}
         <section className="mb-5 rounded-2xl bg-white p-3 shadow-[0_0_0_1px_#E6E8F1]">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex flex-wrap gap-1">
-              {PRESETS.map((p) => (
-                <button key={p.key} type="button" onClick={() => { setPreset(p.key); setRange(p.range ? p.range() : ["", ""]); }}
-                  className={`h-8 rounded-full px-3.5 text-xs font-semibold transition ${preset === p.key ? "bg-[#4CAF50] text-white" : "bg-[#F5F6FA] text-[#5B6280] hover:bg-[#E8F5E9]"}`}>
-                  {p.label}
-                </button>
-              ))}
+            <div className="relative w-full sm:w-52">
+              <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4CAF50]" />
+              <select
+                aria-label="Date range"
+                value={preset}
+                onChange={(e) => {
+                  const p = PRESETS.find((x) => x.key === e.target.value);
+                  setPreset(p.key);
+                  setRange(p.range ? p.range() : ["", ""]);
+                }}
+                className={`${fieldCls2} appearance-none pl-9 pr-9 font-medium focus:border-[#4CAF50] focus:ring-[#4CAF50]/20 ${preset !== "all" ? "border-[#4CAF50]" : ""}`}
+              >
+                {PRESETS.map((p) => (
+                  <option key={p.key} value={p.key}>{p.key === "custom" ? "Custom range" : p.label}</option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9AA0B8]" />
             </div>
             {preset === "custom" ? (
               <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
@@ -1740,18 +1761,14 @@ const CancellationAnalytics = () => {
             </div>
           </div>
 
-          <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,2fr)]">
-            <MultiSelect label="Year" allLabel="Every year" value={year} onChange={setYear}
-              options={years.map((y) => ({ value: y, label: String(y) }))} />
-            <MultiSelect label="Month" allLabel="Every month" value={month} onChange={setMonth}
-              options={MONTHS.map((m, i) => ({ value: i + 1, label: m, short: m.slice(0, 3) }))} />
+          <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]">
             <MultiSelect label="Gender" allLabel="Any gender" value={gender} onChange={setGender}
               options={GENDERS.map((g) => ({ value: g, label: g }))} />
             <MultiSelect label="Tier" allLabel="Any tier" value={tier} onChange={setTier}
               options={tierStatsSplit
                 ? [["advance", "Advance only paid", "Adv"], ["full", "Fully paid", "Full"]].flatMap(([c, g, sh]) => tierStatsSplit[c].map((t) => ({ value: `${c}|${t.key}`, group: g, label: `${t.label}${isSpecialTier(t) ? "" : ` (${t.percentage}%)`}`, short: `${sh} ${t.label}` })))
                 : tierStats.map((t) => ({ value: t.key, label: `${t.label}${isSpecialTier(t) ? "" : ` (${t.percentage}%)`}`, short: t.label }))} />
-            <div ref={dropRef} className="relative col-span-2 md:col-span-4 xl:col-span-1">
+            <div ref={dropRef} className="relative col-span-2 md:col-span-1">
               <button type="button" onClick={() => setTourDrop((v) => !v)} aria-expanded={tourDrop}
                 className={`${fieldCls2} flex items-center justify-between gap-2 text-left`}>
                 <span className="flex min-w-0 items-center gap-2 truncate">

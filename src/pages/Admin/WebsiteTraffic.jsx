@@ -240,70 +240,70 @@ const DailyChart = ({ days, rows }) => {
         {best.views > 0 && <span className="ml-auto text-[#6B7280]">Best day: <b className="text-[#1F2937]">{dayLabel(best.day)}</b> ({best.views} views)</span>}
       </div>
       <div ref={boxRef} className="w-full overflow-hidden">
-      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block" role="img" aria-label="Page views and visitors per day" onMouseLeave={() => setHover(null)}>
-        <defs>
-          <linearGradient id={`${gid}-v`} x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stopColor="#0D9488" /><stop offset="100%" stopColor="#5EEAD4" /></linearGradient>
-          <linearGradient id={`${gid}-p`} x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stopColor="#E11D48" /><stop offset="100%" stopColor="#FB7185" /></linearGradient>
-        </defs>
-        {ticks.map((t) => (
-          <g key={t}>
-            <line x1={P.l} x2={W - P.r} y1={y(t)} y2={y(t)} stroke="#EEF0F4" strokeDasharray={t ? "4 4" : ""} />
-            <text x={P.l - 6} y={y(t) + 4} textAnchor="end" fontSize="10" fill="#9CA3AF">{t}</text>
-          </g>
-        ))}
-        {data.map((d, i) => {
-          const cx = P.l + slot * i + slot / 2;
-          const on = hover === null || hover === i;
-          const isToday = d.day === istToday();
-          return (
-            <g key={d.day} onMouseEnter={() => setHover(i)} style={{ cursor: "pointer" }}>
-              {hover === i && <rect x={P.l + slot * i + 1} y={P.t - 18} width={slot - 2} height={H - P.t - P.b + 18} rx="6" fill="#F0FDFA" />}
-              <rect x={P.l + slot * i} y={P.t - 18} width={slot} height={H - P.t - P.b + 18} fill="transparent" />
-              {overlay ? (
-                <>
-                  {d.views > 0 && <rect x={cx - bw / 2} y={y(d.views)} width={bw} height={H - P.b - y(d.views)} rx={Math.min(4, bw / 2)} fill={`url(#${gid}-v)`} opacity={on ? 0.9 : 0.3} />}
-                  {d.visitors > 0 && <rect x={cx - bw / 4} y={y(d.visitors)} width={bw / 2} stroke="#fff" strokeWidth="0.75" height={H - P.b - y(d.visitors)} rx={Math.min(3, bw / 4)} fill={`url(#${gid}-p)`} opacity={on ? 1 : 0.4} />}
-                </>
-              ) : (
-                <>
-                  {d.views > 0 && <rect x={cx - bw - 1} y={y(d.views)} width={bw} height={H - P.b - y(d.views)} rx={Math.min(5, bw / 2)} fill={`url(#${gid}-v)`} opacity={on ? 1 : 0.4} />}
-                  {d.visitors > 0 && <rect x={cx + 1} y={y(d.visitors)} width={bw} height={H - P.b - y(d.visitors)} rx={Math.min(5, bw / 2)} fill={`url(#${gid}-p)`} opacity={on ? 1 : 0.4} />}
-                </>
-              )}
-              {d.views === 0 && d.visitors === 0 && <circle cx={cx} cy={H - P.b - 3} r="2" fill="#E5E7EB" />}
-              {showVals && d.views > 0 && <text x={cx - bw / 2 - 1} y={y(d.views) - 5} textAnchor="middle" fontSize="10" fontWeight="700" fill="#0F766E">{d.views}</text>}
-              {showVals && d.visitors > 0 && <text x={cx + bw / 2 + 1} y={y(d.visitors) - 5} textAnchor="middle" fontSize="10" fontWeight="700" fill="#BE123C">{d.visitors}</text>}
-              {!(i === data.length - 1 || isToday || (i % labelEvery === 0 && data.length - 1 - i >= labelEvery)) ? null : many ? (
-                <text transform={`translate(${cx + 3} ${H - P.b + 12}) rotate(-45)`} textAnchor="end" fontSize="10" fontWeight={isToday ? "700" : "400"} fill={isToday ? "#0F766E" : "#6B7280"}>{isToday ? "Today" : dayLabel(d.day)}</text>
-              ) : (
-                <text x={cx} y={H - 9} textAnchor="middle" fontSize="10" fontWeight={isToday ? "700" : "400"} fill={isToday ? "#0F766E" : "#6B7280"}>{isToday ? "Today" : dayLabel(d.day)}</text>
-              )}
+        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block" role="img" aria-label="Page views and visitors per day" onMouseLeave={() => setHover(null)}>
+          <defs>
+            <linearGradient id={`${gid}-v`} x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stopColor="#0D9488" /><stop offset="100%" stopColor="#5EEAD4" /></linearGradient>
+            <linearGradient id={`${gid}-p`} x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stopColor="#E11D48" /><stop offset="100%" stopColor="#FB7185" /></linearGradient>
+          </defs>
+          {ticks.map((t) => (
+            <g key={t}>
+              <line x1={P.l} x2={W - P.r} y1={y(t)} y2={y(t)} stroke="#EEF0F4" strokeDasharray={t ? "4 4" : ""} />
+              <text x={P.l - 6} y={y(t) + 4} textAnchor="end" fontSize="10" fill="#9CA3AF">{t}</text>
             </g>
-          );
-        })}
-        {/* Average lines */}
-        {avgV > 0 && (
-          <g pointerEvents="none">
-            <line x1={P.l} x2={W - P.r} y1={y(avgV)} y2={y(avgV)} stroke="#0F766E" strokeWidth="1.5" strokeDasharray="6 4" opacity="0.8" />
-            <rect x={W - P.r - 66} y={y(avgV) - 17} width="64" height="15" rx="7.5" fill="#0F766E" />
-            <text x={W - P.r - 34} y={y(avgV) - 6.5} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#fff">avg {fmt1(avgV)}</text>
-          </g>
-        )}
-        {avgP > 0 && (
-          <g pointerEvents="none">
-            <line x1={P.l} x2={W - P.r} y1={y(avgP)} y2={y(avgP)} stroke="#BE123C" strokeWidth="1.5" strokeDasharray="2 4" opacity="0.8" />
-            <rect x={P.l + 2} y={y(avgP) - 17} width="64" height="15" rx="7.5" fill="#BE123C" />
-            <text x={P.l + 34} y={y(avgP) - 6.5} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#fff">avg {fmt1(avgP)}</text>
-          </g>
-        )}
-      </svg>
+          ))}
+          {data.map((d, i) => {
+            const cx = P.l + slot * i + slot / 2;
+            const on = hover === null || hover === i;
+            const isToday = d.day === istToday();
+            return (
+              <g key={d.day} onMouseEnter={() => setHover(i)} style={{ cursor: "pointer" }}>
+                {hover === i && <rect x={P.l + slot * i + 1} y={P.t - 18} width={slot - 2} height={H - P.t - P.b + 18} rx="6" fill="#F0FDFA" />}
+                <rect x={P.l + slot * i} y={P.t - 18} width={slot} height={H - P.t - P.b + 18} fill="transparent" />
+                {overlay ? (
+                  <>
+                    {d.views > 0 && <rect x={cx - bw / 2} y={y(d.views)} width={bw} height={H - P.b - y(d.views)} rx={Math.min(4, bw / 2)} fill={`url(#${gid}-v)`} opacity={on ? 0.9 : 0.3} />}
+                    {d.visitors > 0 && <rect x={cx - bw / 4} y={y(d.visitors)} width={bw / 2} stroke="#fff" strokeWidth="0.75" height={H - P.b - y(d.visitors)} rx={Math.min(3, bw / 4)} fill={`url(#${gid}-p)`} opacity={on ? 1 : 0.4} />}
+                  </>
+                ) : (
+                  <>
+                    {d.views > 0 && <rect x={cx - bw - 1} y={y(d.views)} width={bw} height={H - P.b - y(d.views)} rx={Math.min(5, bw / 2)} fill={`url(#${gid}-v)`} opacity={on ? 1 : 0.4} />}
+                    {d.visitors > 0 && <rect x={cx + 1} y={y(d.visitors)} width={bw} height={H - P.b - y(d.visitors)} rx={Math.min(5, bw / 2)} fill={`url(#${gid}-p)`} opacity={on ? 1 : 0.4} />}
+                  </>
+                )}
+                {d.views === 0 && d.visitors === 0 && <circle cx={cx} cy={H - P.b - 3} r="2" fill="#E5E7EB" />}
+                {showVals && d.views > 0 && <text x={cx - bw / 2 - 1} y={y(d.views) - 5} textAnchor="middle" fontSize="10" fontWeight="700" fill="#0F766E">{d.views}</text>}
+                {showVals && d.visitors > 0 && <text x={cx + bw / 2 + 1} y={y(d.visitors) - 5} textAnchor="middle" fontSize="10" fontWeight="700" fill="#BE123C">{d.visitors}</text>}
+                {!(i === data.length - 1 || isToday || (i % labelEvery === 0 && data.length - 1 - i >= labelEvery)) ? null : many ? (
+                  <text transform={`translate(${cx + 3} ${H - P.b + 12}) rotate(-45)`} textAnchor="end" fontSize="10" fontWeight={isToday ? "700" : "400"} fill={isToday ? "#0F766E" : "#6B7280"}>{isToday ? "Today" : dayLabel(d.day)}</text>
+                ) : (
+                  <text x={cx} y={H - 9} textAnchor="middle" fontSize="10" fontWeight={isToday ? "700" : "400"} fill={isToday ? "#0F766E" : "#6B7280"}>{isToday ? "Today" : dayLabel(d.day)}</text>
+                )}
+              </g>
+            );
+          })}
+          {/* Average lines */}
+          {avgV > 0 && (
+            <g pointerEvents="none">
+              <line x1={P.l} x2={W - P.r} y1={y(avgV)} y2={y(avgV)} stroke="#0F766E" strokeWidth="1.5" strokeDasharray="6 4" opacity="0.8" />
+              <rect x={W - P.r - 66} y={y(avgV) - 17} width="64" height="15" rx="7.5" fill="#0F766E" />
+              <text x={W - P.r - 34} y={y(avgV) - 6.5} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#fff">avg {fmt1(avgV)}</text>
+            </g>
+          )}
+          {avgP > 0 && (
+            <g pointerEvents="none">
+              <line x1={P.l} x2={W - P.r} y1={y(avgP)} y2={y(avgP)} stroke="#BE123C" strokeWidth="1.5" strokeDasharray="2 4" opacity="0.8" />
+              <rect x={P.l + 2} y={y(avgP) - 17} width="64" height="15" rx="7.5" fill="#BE123C" />
+              <text x={P.l + 34} y={y(avgP) - 6.5} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#fff">avg {fmt1(avgP)}</text>
+            </g>
+          )}
+        </svg>
       </div>
       {h && (
         <div className={`pointer-events-none absolute top-8 rounded-xl ${hover > data.length / 2 ? "left-10" : "right-2"}`} >
           <div className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-[11px] shadow-lg">
-          <b className="block text-[12px] text-[#1F2937]">{dayLabel(h.day)}</b>
-          <span className="text-[#0F766E]">● {h.views} page views</span><br />
-          <span className="text-[#BE123C]">● {h.visitors} visitors</span>
+            <b className="block text-[12px] text-[#1F2937]">{dayLabel(h.day)}</b>
+            <span className="text-[#0F766E]">● {h.views} page views</span><br />
+            <span className="text-[#BE123C]">● {h.visitors} visitors</span>
           </div>
         </div>
       )}
@@ -468,7 +468,7 @@ const PieChart = ({ rows, icon }) => {
         <text x={cx} y={cy - 1} textAnchor="middle" fontSize="18" fontWeight="800" fill="#1E1B4B">{num(total)}</text>
         <text x={cx} y={cy + 13} textAnchor="middle" fontSize="9" fill="#6B7280">views</text>
       </svg>
-      <ul className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
+      <ul className="grid w-full grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2">
         {parts.map((p, i) => {
           const I = icon ? icon(p.key) : null;
           const [c1, c2] = gradOf(p.key, i);
@@ -1012,13 +1012,14 @@ const WebsiteTraffic = () => {
     <div className="min-h-screen bg-[#F4F7F5] p-3 sm:p-6">
       <div className="mx-auto max-w-7xl">
         {/* Header */}
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div>
+        <div className="mb-4 grid grid-cols-1 items-start gap-3 sm:grid-cols-[1fr_auto_1fr]">
+          <div aria-hidden="true" className="hidden sm:block" />
+          <div className="px-12 text-center sm:px-0">
             <h1 className="text-2xl font-bold text-[#1B2B26]">Website Traffic</h1>
             <p className="text-sm text-[#6B7F77]">Customer visits on gvtourplanners.com</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={refresh} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#2E9E4F] px-4 text-sm font-semibold text-white hover:bg-[#27884A]">
+          <div className="flex flex-wrap justify-end gap-2">
+            <button type="button" onClick={refresh} className="inline-flex h-9 shrink-0 items-center whitespace-nowrap gap-2 rounded-lg bg-[#2E9E4F] px-4 text-sm font-semibold text-white hover:bg-[#27884A]">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Refresh
             </button>
           </div>
@@ -1100,21 +1101,21 @@ const WebsiteTraffic = () => {
         {/* ═══ Overview ═══ */}
         {tab === "overview" && (
           <>
-            <div className="mb-4 grid gap-3 lg:grid-cols-3">
-              <Card title={allDays.length > 1 ? "Visitors & page views per day" : "Today by hour"} className="lg:col-span-2">
+            <div className="mb-4 grid gap-3 xl:grid-cols-3">
+              <Card title={allDays.length > 1 ? "Visitors & page views per day" : "Today by hour"} className="xl:col-span-2">
                 {allDays.length > 1 ? <DailyChart days={allDays} rows={data?.daily || []} /> : <HourChart rows={data?.hourly || []} />}
               </Card>
               <Card title="Where they came from"><Donut rows={data?.sources || []} label="views" colorOf={(k) => SOURCE_COLOR[k]} /></Card>
             </div>
-            <div className="mb-4 grid gap-3 lg:grid-cols-3">
-              {allDays.length > 1 && <Card title="Busiest hours (all days)" className="lg:col-span-3"><HourChart rows={data?.hourly || []} /></Card>}
+            <div className="mb-4 grid gap-3 xl:grid-cols-3">
+              {allDays.length > 1 && <Card title="Busiest hours (all days)" className="xl:col-span-3"><HourChart rows={data?.hourly || []} /></Card>}
               <Card title="Devices">
                 <PieChart rows={data?.devices || []} icon={(k) => DEVICE_ICON[k] || Monitor} />
               </Card>
-              <Card title="Browsers" className="lg:col-span-2"><BarChart rows={data?.browsers || []} /></Card>
+              <Card title="Browsers" className="xl:col-span-2"><BarChart rows={data?.browsers || []} /></Card>
             </div>
-            <div className="mb-4 grid gap-3 lg:grid-cols-3">
-              <Card title="New customer sign-ups" className="lg:col-span-3"><Signups s={data?.signups} days={allDays} /></Card>
+            <div className="mb-4 grid gap-3 xl:grid-cols-3">
+              <Card title="New customer sign-ups" className="xl:col-span-3"><Signups s={data?.signups} days={allDays} /></Card>
               <Card title="Top pages"><PageBars rows={data?.pages || []} /></Card>
               <Card title="Top button / link clicks"><Lollipop rows={data?.clicks || []} /></Card>
               <Card title="Stage events"><Funnel rows={data?.events || []} /></Card>
@@ -1252,65 +1253,65 @@ const WebsiteTraffic = () => {
             </div>
             {(
               <>
-              <div className="hidden xl:block">
-                <table className="w-full table-fixed text-left text-[13px]">
-                  <thead className="bg-[#F7F9F8] text-[11px] uppercase tracking-wide text-[#6B7F77]">
-                    <tr>
-                      <th className="w-[140px] px-4 py-2 font-semibold">Time</th>
-                      <th className="w-[90px] px-4 py-2 font-semibold"><ColHead label="Type" active={!!kind} onClear={() => setKind("")}>{C.kind}</ColHead></th>
-                      <th className="px-4 py-2 font-semibold"><ColHead label="Page / action" title="Page / stage event" active={!!(f.page || f.event)} onClear={clr("page", "event")}>{C.page}{C.event}</ColHead></th>
-                      <th className="w-[130px] px-4 py-2 font-semibold"><ColHead label="Visitor" active={!!qText} onClear={clr("q")}>{C.search}</ColHead></th>
-                      <th className="w-[110px] px-4 py-2 font-semibold"><ColHead label="Source" active={!!f.source} onClear={clr("source")} align="right">{C.source}</ColHead></th>
-                      <th className="w-[150px] px-4 py-2 font-semibold"><ColHead label="Device" active={!!(f.device || f.browser)} onClear={clr("device", "browser")} align="right">{C.device}{C.browser}</ColHead></th>
-                      <th className="w-[120px] px-4 py-2 font-semibold">IP</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#EEF2EF]">
-                    {list.length === 0 && !loading && (
-                      <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-[#8FA39B]">No activity matches these filters.</td></tr>
-                    )}
-                    {list.map((v) => {
-                      const k = kindOf(v);
-                      const isAct = v.type === "click" || v.type === "event";
-                      return (
-                        <tr key={v._id} onClick={() => setOpenVisitor(v.visitorId)} className="cursor-pointer hover:bg-[#F7F9F8]"
-                          tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") setOpenVisitor(v.visitorId); }}>
-                          <td className="px-4 py-2 text-[#1B2B26]">{timeLabel(v.at)}</td>
-                          <td className="px-4 py-2"><span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${k.cls}`}>{k.label}</span></td>
-                          <td className="truncate px-4 py-2" title={isAct ? `${v.name} — on ${v.path}` : v.path}>
-                            <span className="text-[#1E6FD9]">{isAct ? v.name : pageName(v.path, v.title)}</span>
-                            {(isAct || utmText(v.path) || v.props?.tour) && <span className="text-[11px] text-[#8FA39B]"> · {isAct ? `on ${prettyLine(v.path, v.props?.tour)}` : prettyLine(v.path, v.props?.tour).replace(/^[^·]*·?\s*/, "")}</span>}
-                          </td>
-                          <td className="truncate px-4 py-2 text-[#4B5F57]">{v.user?.name ? <span className="font-medium text-[#1B2B26]">{v.user.name}</span> : `Visitor ${String(v.visitorId || "").replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase()}`}</td>
-                          <td className="truncate px-4 py-2">{v.source}</td>
-                          <td className="truncate px-4 py-2 text-[#4B5F57]">{v.device} · {v.browser}</td>
-                          <td className="truncate px-4 py-2 text-[#8FA39B]" title={v.ip || ""}>{v.ip || "—"}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              {list.length === 0 && !loading && <div className="xl:hidden"><Empty text="No activity matches these filters." /></div>}
-              <ul className="divide-y divide-[#EEF2EF] xl:hidden">
-                {list.map((v) => {
-                  const k = kindOf(v);
-                  return (
-                    <li key={v._id}>
-                      <button type="button" onClick={() => setOpenVisitor(v.visitorId)} className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-[#F7F9F8]">
-                        <span className={`mt-0.5 shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${k.cls}`}>{k.label}</span>
-                        <span className="min-w-0 flex-1 text-[13px]">
-                          <span className="block truncate text-[#1B2B26]">{v.type === "click" || v.type === "event" ? v.name : pageName(v.path, v.title)}</span>
-                          <span className="block truncate text-[11px] text-[#8FA39B]">
-                            {v.type === "click" || v.type === "event" ? `on ${prettyLine(v.path, v.props?.tour)}` : prettyLine(v.path, v.props?.tour)} · {v.source} · {v.device} · {v.browser}
+                <div className="hidden xl:block">
+                  <table className="w-full table-fixed text-left text-[13px]">
+                    <thead className="bg-[#F7F9F8] text-[11px] uppercase tracking-wide text-[#6B7F77]">
+                      <tr>
+                        <th className="w-[140px] px-4 py-2 font-semibold">Time</th>
+                        <th className="w-[90px] px-4 py-2 font-semibold"><ColHead label="Type" active={!!kind} onClear={() => setKind("")}>{C.kind}</ColHead></th>
+                        <th className="px-4 py-2 font-semibold"><ColHead label="Page / action" title="Page / stage event" active={!!(f.page || f.event)} onClear={clr("page", "event")}>{C.page}{C.event}</ColHead></th>
+                        <th className="w-[130px] px-4 py-2 font-semibold"><ColHead label="Visitor" active={!!qText} onClear={clr("q")}>{C.search}</ColHead></th>
+                        <th className="w-[110px] px-4 py-2 font-semibold"><ColHead label="Source" active={!!f.source} onClear={clr("source")} align="right">{C.source}</ColHead></th>
+                        <th className="w-[150px] px-4 py-2 font-semibold"><ColHead label="Device" active={!!(f.device || f.browser)} onClear={clr("device", "browser")} align="right">{C.device}{C.browser}</ColHead></th>
+                        <th className="w-[120px] px-4 py-2 font-semibold">IP</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EEF2EF]">
+                      {list.length === 0 && !loading && (
+                        <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-[#8FA39B]">No activity matches these filters.</td></tr>
+                      )}
+                      {list.map((v) => {
+                        const k = kindOf(v);
+                        const isAct = v.type === "click" || v.type === "event";
+                        return (
+                          <tr key={v._id} onClick={() => setOpenVisitor(v.visitorId)} className="cursor-pointer hover:bg-[#F7F9F8]"
+                            tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") setOpenVisitor(v.visitorId); }}>
+                            <td className="px-4 py-2 text-[#1B2B26]">{timeLabel(v.at)}</td>
+                            <td className="px-4 py-2"><span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${k.cls}`}>{k.label}</span></td>
+                            <td className="truncate px-4 py-2" title={isAct ? `${v.name} — on ${v.path}` : v.path}>
+                              <span className="text-[#1E6FD9]">{isAct ? v.name : pageName(v.path, v.title)}</span>
+                              {(isAct || utmText(v.path) || v.props?.tour) && <span className="text-[11px] text-[#8FA39B]"> · {isAct ? `on ${prettyLine(v.path, v.props?.tour)}` : prettyLine(v.path, v.props?.tour).replace(/^[^·]*·?\s*/, "")}</span>}
+                            </td>
+                            <td className="truncate px-4 py-2 text-[#4B5F57]">{v.user?.name ? <span className="font-medium text-[#1B2B26]">{v.user.name}</span> : `Visitor ${String(v.visitorId || "").replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase()}`}</td>
+                            <td className="truncate px-4 py-2">{v.source}</td>
+                            <td className="truncate px-4 py-2 text-[#4B5F57]">{v.device} · {v.browser}</td>
+                            <td className="truncate px-4 py-2 text-[#8FA39B]" title={v.ip || ""}>{v.ip || "—"}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                {list.length === 0 && !loading && <div className="xl:hidden"><Empty text="No activity matches these filters." /></div>}
+                <ul className="divide-y divide-[#EEF2EF] xl:hidden">
+                  {list.map((v) => {
+                    const k = kindOf(v);
+                    return (
+                      <li key={v._id}>
+                        <button type="button" onClick={() => setOpenVisitor(v.visitorId)} className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-[#F7F9F8]">
+                          <span className={`mt-0.5 shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${k.cls}`}>{k.label}</span>
+                          <span className="min-w-0 flex-1 text-[13px]">
+                            <span className="block truncate text-[#1B2B26]">{v.type === "click" || v.type === "event" ? v.name : pageName(v.path, v.title)}</span>
+                            <span className="block truncate text-[11px] text-[#8FA39B]">
+                              {v.type === "click" || v.type === "event" ? `on ${prettyLine(v.path, v.props?.tour)}` : prettyLine(v.path, v.props?.tour)} · {v.source} · {v.device} · {v.browser}
+                            </span>
                           </span>
-                        </span>
-                        <span className="shrink-0 text-right text-[11px] text-[#6B7F77]">{timeLabel(v.at)}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+                          <span className="shrink-0 text-right text-[11px] text-[#6B7F77]">{timeLabel(v.at)}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               </>
             )}
             {data?.hasMore && (
