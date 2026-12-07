@@ -1,8 +1,8 @@
 import { useContext, useMemo, useState } from "react";
-import { Navigate, NavLink, Route, Routes, useMatch } from "react-router-dom";
+import { Navigate, NavLink, Route, Routes, useMatch, useNavigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { Menu, X, UserCircle } from "lucide-react";
+import { Menu, X, UserCircle, ListTodo } from "lucide-react";
 
 import NewLogo from "../assets/newlogo.png";
 import { tourMenuItems, adminMenuItems } from "../components/TourSidebar";
@@ -10,13 +10,16 @@ import { appRoutes, STAFF_ALWAYS_ALLOWED } from "../TourApp";
 import { StaffContext } from "./StaffContext";
 import StaffLogin from "./StaffLogin";
 import MyProfile from "./MyProfile";
+import MyTasks from "./MyTasks";
+import { useTaskReminders, MY_TASKS_PATH } from "./taskReminders";
+
 
 // ══════════════════════════════════════════════════════════════════════════════
 // STAFF SITE (staff.gvtourplanners.com) — role la irukura tabs mattum.
 // Pages Admin / Tour Admin la irukura adhe component dhaan (appRoutes).
 // ══════════════════════════════════════════════════════════════════════════════
 
-const SidebarItem = ({ to, icon: Icon, label, onClick }) => {
+const SidebarItem = ({ to, icon: Icon, label, onClick, badge }) => {
   const match = useMatch({ path: to, end: true });
   return (
     <NavLink
@@ -27,15 +30,19 @@ const SidebarItem = ({ to, icon: Icon, label, onClick }) => {
     >
       <Icon size={26} className={match ? "text-white" : "text-gray-600"} />
       <span className="overflow-hidden text-ellipsis whitespace-nowrap">{label}</span>
+      {badge > 0 && (
+        <span className={`ml-auto mr-2 rounded-full px-2 py-0.5 text-[12px] font-bold ${match ? "bg-white text-green-700" : "bg-red-500 text-white"}`}>{badge}</span>
+      )}
     </NavLink>
   );
 };
 
-function SidebarNav({ groups, onItemClick }) {
+function SidebarNav({ groups, onItemClick, taskCount }) {
   return (
     <nav className="space-y-5">
       <div className="space-y-3">
         <SidebarItem to="/my-profile" icon={UserCircle} label="My Profile" onClick={onItemClick} />
+        <SidebarItem to={MY_TASKS_PATH} icon={ListTodo} label="My Tasks" onClick={onItemClick} badge={taskCount} />
       </div>
       {groups.map((g) => (
         <div key={g.key} className="space-y-3">
@@ -54,6 +61,9 @@ function SidebarNav({ groups, onItemClick }) {
 function StaffLayout() {
   const { staff, tabs, logout, loadingMe } = useContext(StaffContext);
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  // Task reminder: sound + popup + desktop notification (ovvoru task kum naalaikku oru thadava)
+  const taskCount = useTaskReminders({ enabled: !!staff, onOpen: () => navigate(MY_TASKS_PATH) });
 
   // Role tabs mattum — sidebar order la
   const groups = useMemo(() => {
@@ -139,7 +149,7 @@ function StaffLayout() {
             }`}
         >
           <div className="px-6 pb-20 pt-20">
-            <SidebarNav groups={groups} onItemClick={() => setOpen(false)} />
+            <SidebarNav groups={groups} onItemClick={() => setOpen(false)} taskCount={taskCount} />
           </div>
         </aside>
         {open && <div className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={() => setOpen(false)} />}
@@ -148,7 +158,7 @@ function StaffLayout() {
         <div className="hidden w-72 flex-shrink-0 lg:block" aria-hidden="true" />
         <aside className="fixed bottom-0 left-0 top-16 z-30 hidden w-72 overflow-y-auto border-r border-gray-200 bg-white lg:block">
           <div className="px-6 pb-20 pt-10">
-            <SidebarNav groups={groups} />
+            <SidebarNav groups={groups} taskCount={taskCount} />
           </div>
         </aside>
 
@@ -156,6 +166,7 @@ function StaffLayout() {
           <Routes>
             <Route path="/" element={<Navigate to={firstPath} replace />} />
             <Route path="/my-profile" element={<MyProfile />} />
+            <Route path={MY_TASKS_PATH} element={<MyTasks />} />
             {staffRoutes.map((r) => (
               <Route key={r.path} path={r.path} element={r.element} />
             ))}

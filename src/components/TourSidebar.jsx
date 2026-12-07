@@ -66,7 +66,11 @@ import {
   LucideGitGraph,
   LucideGrape,
   ChartBar,
-  ChartBarStacked
+  ChartBarStacked,
+  Layers,
+  Calculator,
+  CalendarClock,
+  ClipboardCheck,
 } from "lucide-react";
 import { Profiler } from "react";
 
@@ -205,6 +209,11 @@ export const adminMenuItems = [
   { to: "/get-bookings", icon: BookHeartIcon, label: "All Bookings" },
   { to: "/ticket-launching", icon: UploadCloudIcon, label: "Raise Tickets" },
   { to: "/all-users", icon: User2Icon, label: "All users" },
+  // Task Planner
+  { to: "/tour-variants", icon: Layers, label: "Tour Variants" },
+  { to: "/tour-costing", icon: Calculator, label: "Tour Costing" },
+  { to: "/task-scheduler", icon: CalendarClock, label: "Task Scheduler" },
+  { to: "/task-requests", icon: ClipboardCheck, label: "Task Requests" },
   { to: "/add-tour", icon: Plus, label: "Add Tour" },
   { to: "/admin-namelist", icon: ListIcon, label: "Admin Name List" },
   { to: "/admin-roomlist", icon: HousePlus, label: "Admin Room List" },

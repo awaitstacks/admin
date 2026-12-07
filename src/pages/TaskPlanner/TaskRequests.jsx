@@ -1,0 +1,155 @@
+// pages/TaskPlanner/TaskRequests.jsx — /task-requests
+// Staff ETA request (pudhu date) / Forward request (vera staff ku) — admin team approve / reject.
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "react-toastify";
+import { ArrowRight, CalendarClock, Forward } from "lucide-react";
+import { useTpApi, Page, Card, Tabs, Field, inputCls, Btn, Badge, Empty, Loading, Modal, PageToasts, fmtDay, fmtDateTime, staffName } from "./tpShared";
+
+export default function TaskRequests() {
+  const api = useTpApi();
+  const [status, setStatus] = useState("pending");
+  const [type, setType] = useState("");
+  const [rows, setRows] = useState(null);
+  const [counts, setCounts] = useState({});
+  const [deciding, setDeciding] = useState(null); // { req, decision }
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    setRows(null);
+    const r = await api.get("/requests", { status, ...(type ? { type } : {}) });
+    if (!r.success) {
+      setRows([]);
+      return toast.error(r.message);
+    }
+    setRows(r.data);
+    setCounts(r.counts || {});
+  }, [api, status, type]);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const decide = async () => {
+    if (deciding.decision === "reject" && !note.trim()) return toast.error("Please write why you are rejecting.");
+    setBusy(true);
+    const r = await api.patch(`/requests/${deciding.req._id}/${deciding.decision}`, { note });
+    setBusy(false);
+    if (!r.success) return toast.error(r.message);
+    toast.success(r.message);
+    setDeciding(null);
+    setNote("");
+    load();
+  };
+
+  return (
+    <Page title="Task Requests" subtitle="Approve or reject date changes (ETA) and task forwards asked by staff.">
+      <PageToasts />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <Tabs
+          value={status}
+          onChange={setStatus}
+          tabs={[
+            { key: "pending", label: "Waiting", count: counts.pending || 0 },
+            { key: "approved", label: "Approved", count: counts.approved || 0 },
+            { key: "rejected", label: "Rejected", count: counts.rejected || 0 },
+          ]}
+        />
+        <select className={`${inputCls} w-auto`} value={type} onChange={(e) => setType(e.target.value)} aria-label="Request type">
+          <option value="">ETA and forward</option>
+          <option value="eta">ETA only</option>
+          <option value="forward">Forward only</option>
+        </select>
+      </div>
+
+      {!rows ? (
+        <Loading />
+      ) : !rows.length ? (
+        <Empty>{status === "pending" ? "No requests waiting. All caught up." : "No requests here."}</Empty>
+      ) : (
+        <ul className="space-y-3">
+          {rows.map((r) => {
+            const t = r.task || {};
+            return (
+              <li key={r._id}>
+                <Card>
+                  <div className="flex flex-wrap items-start gap-4">
+                    <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${r.type === "eta" ? "bg-amber-50 text-amber-700" : "bg-blue-50 text-blue-700"}`}>
+                      {r.type === "eta" ? <CalendarClock size={20} /> : <Forward size={20} />}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge color={r.type === "eta" ? "amber" : "blue"}>{r.type === "eta" ? "ETA request" : "Forward request"}</Badge>
+                        <span className="font-semibold text-gray-900">{t.title || "Task removed"}</span>
+                        {t.tripCode && <span className="font-mono text-[13px] text-gray-600">{t.tripCode}</span>}
+                        {t.variantName && <span className="text-[13px] text-gray-500">{t.variantName}{t.tripStartDate ? ` · starts ${fmtDay(t.tripStartDate)}` : ""}</span>}
+                      </div>
+                      <p className="text-[14px] text-gray-700">
+                        <b>{staffName(r.requestedBy)}</b>
+                        {r.type === "eta" ? (
+                          <>
+                            {" "}wants to move the date{" "}
+                            <span className="inline-flex items-center gap-1 font-semibold">
+                              {fmtDay(t.dueDate)} <ArrowRight size={14} /> {fmtDay(r.newDate)}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            {" "}wants to give this task to <b>{staffName(r.toStaff)}</b>
+                          </>
+                        )}
+                      </p>
+                      <p className="rounded-lg bg-gray-50 px-3 py-2 text-[13.5px] text-gray-700">“{r.reason}”</p>
+                      <p className="text-[12.5px] text-gray-500">
+                        Asked {fmtDateTime(r.createdAt)}
+                        {r.status !== "pending" && (
+                          <>
+                            {" "}· {r.status === "approved" ? "Approved" : "Rejected"} by {r.decidedBy?.name || "—"} {fmtDateTime(r.decidedAt)}
+                            {r.decisionNote ? ` · “${r.decisionNote}”` : ""}
+                          </>
+                        )}
+                      </p>
+                    </div>
+                    {r.status === "pending" ? (
+                      <div className="flex gap-2">
+                        <Btn kind="ghostDanger" onClick={() => (setNote(""), setDeciding({ req: r, decision: "reject" }))}>Reject</Btn>
+                        <Btn onClick={() => (setNote(""), setDeciding({ req: r, decision: "approve" }))}>Approve</Btn>
+                      </div>
+                    ) : (
+                      <Badge color={r.status === "approved" ? "green" : "red"}>{r.status === "approved" ? "Approved" : "Rejected"}</Badge>
+                    )}
+                  </div>
+                </Card>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {deciding && (
+        <Modal
+          title={deciding.decision === "approve" ? "Approve request" : "Reject request"}
+          onClose={() => setDeciding(null)}
+          footer={
+            <>
+              <Btn kind="light" onClick={() => setDeciding(null)}>Cancel</Btn>
+              <Btn kind={deciding.decision === "approve" ? "primary" : "danger"} onClick={decide} disabled={busy}>
+                {busy ? "Saving…" : deciding.decision === "approve" ? "Approve" : "Reject"}
+              </Btn>
+            </>
+          }
+        >
+          <p className="text-[14px] text-gray-700">
+            {deciding.decision === "approve"
+              ? deciding.req.type === "eta"
+                ? `The task date will change to ${fmtDay(deciding.req.newDate)}.`
+                : `The task will move to ${deciding.req.toStaff?.fullName || "the new employee"} and leave ${deciding.req.requestedBy?.fullName || "the current employee"}'s list.`
+              : "The employee will see that the request was rejected, with your note."}
+          </p>
+          <Field label={deciding.decision === "approve" ? "Note (optional)" : "Reason for rejecting"}>
+            <textarea className={inputCls} rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} autoFocus />
+          </Field>
+        </Modal>
+      )}
+    </Page>
+  );
+}

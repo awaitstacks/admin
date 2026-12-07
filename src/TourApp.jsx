@@ -59,6 +59,10 @@ import EmployeePerformance from "./pages/Admin/EmployeePerformance.jsx";
 import FitPerformance from "./pages/Admin/FitPerformance.jsx";
 import WebsiteTraffic from "./pages/Admin/WebsiteTraffic.jsx";
 import CancellationAnalytics from "./pages/Admin/CancellationAnalytics.jsx";
+import TourVariants from "./pages/TaskPlanner/TourVariants.jsx";
+import TourCosting from "./pages/TaskPlanner/TourCosting.jsx";
+import TaskScheduler from "./pages/TaskPlanner/TaskScheduler.jsx";
+import TaskRequests from "./pages/TaskPlanner/TaskRequests.jsx";
 
 export const appRoutes = [
   { path: "/admin-dashboard", element: <TourAdminDashboard /> },
@@ -112,6 +116,11 @@ export const appRoutes = [
   { path: "/add-tourDetail", element: <AddTourDetail /> },
   { path: "/vehicles", element: <TourVehicles /> },
   { path: "/seat-allocation-data", element: <VehicleSeatAllocation /> },
+  // Task Planner
+  { path: "/tour-variants", element: <TourVariants /> },
+  { path: "/tour-costing", element: <TourCosting /> },
+  { path: "/task-scheduler", element: <TaskScheduler /> },
+  { path: "/task-requests", element: <TaskRequests /> },
 ];
 
 // Staff site: role tab illaama kooda allow aagura routes (bookings la irundhu invoice open panna)
