@@ -1,7 +1,9 @@
 // pages/TaskPlanner/tpShared.jsx — Task Planner pages ku common (API + chinna UI parts)
 // Admin panel la aToken header; staff site la staffMode interceptor adha stoken ah maathidum.
 // Backend: tourAdminRoute.js → /api/touradmin/task-planner/...
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+
+const AccentCtx = createContext("emerald");
 import axios from "axios";
 import { X, Search, Check, ChevronDown } from "lucide-react";
 import { ToastContainer } from "react-toastify";
@@ -46,32 +48,94 @@ export const fmtDay = (d, withYear = true) => {
   const [y, m, day] = String(d).slice(0, 10).split("-").map(Number);
   return new Date(y, m - 1, day).toLocaleDateString("en-IN", { day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}) });
 };
+// "Fri, 15 Jan" — kizhamai (day) serthu
+export const fmtDayW = (d, withYear = false) => {
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(String(d).slice(0, 10))) return "—";
+  const [y, m, day] = String(d).slice(0, 10).split("-").map(Number);
+  return new Date(y, m - 1, day).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}) });
+};
 export const fmtDateTime = (iso) => {
   if (!iso) return "";
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 };
+// "AGRA VARANASI FEB 2027" — costing la irundhu varra tour title
+const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+export const tripName = (variantName, day) => {
+  const m = /^(\d{4})-(\d{2})/.exec(day || "");
+  return m ? `${variantName} ${MON[Number(m[2]) - 1]} ${m[1]}` : variantName || "";
+};
 export const staffName = (s) => (s ? `${s.employeeId ? s.employeeId + " · " : ""}${s.fullName || ""}` : "—");
 
 // ─── Layout ───
-export const Page = ({ title, subtitle, actions, children }) => (
-  <div className="mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 lg:pt-8">
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 pl-12 lg:pl-0">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
-        {subtitle && <p className="mt-1 text-[14px] text-gray-500">{subtitle}</p>}
-      </div>
-      {actions}
-    </div>
-    {children}
-  </div>
-);
+// Ovvoru page kum oru colour
+export const ACCENTS = {
+  emerald: { banner: "from-emerald-500 via-teal-500 to-cyan-500", tab: "bg-emerald-600", soft: "bg-emerald-50 text-emerald-700" },
+  violet: { banner: "from-violet-500 via-purple-500 to-fuchsia-500", tab: "bg-violet-600", soft: "bg-violet-50 text-violet-700" },
+  sky: { banner: "from-sky-500 via-blue-500 to-indigo-500", tab: "bg-blue-600", soft: "bg-blue-50 text-blue-700" },
+  amber: { banner: "from-amber-400 via-orange-500 to-rose-500", tab: "bg-orange-500", soft: "bg-orange-50 text-orange-700" },
+  rose: { banner: "from-rose-500 via-pink-500 to-fuchsia-500", tab: "bg-rose-500", soft: "bg-rose-50 text-rose-700" },
+};
 
-export const Card = ({ title, right, children, className = "" }) => (
-  <section className={`rounded-2xl border border-gray-200 bg-white p-5 shadow-sm ${className}`}>
+// Colourful palette — month / variant / staff ku (Tailwind full class names)
+export const PALETTE = [
+  { bar: "bg-sky-500", head: "bg-sky-50 text-sky-800", chip: "bg-sky-100 text-sky-800", ring: "ring-sky-200", text: "text-sky-700" },
+  { bar: "bg-violet-500", head: "bg-violet-50 text-violet-800", chip: "bg-violet-100 text-violet-800", ring: "ring-violet-200", text: "text-violet-700" },
+  { bar: "bg-emerald-500", head: "bg-emerald-50 text-emerald-800", chip: "bg-emerald-100 text-emerald-800", ring: "ring-emerald-200", text: "text-emerald-700" },
+  { bar: "bg-orange-500", head: "bg-orange-50 text-orange-800", chip: "bg-orange-100 text-orange-800", ring: "ring-orange-200", text: "text-orange-700" },
+  { bar: "bg-pink-500", head: "bg-pink-50 text-pink-800", chip: "bg-pink-100 text-pink-800", ring: "ring-pink-200", text: "text-pink-700" },
+  { bar: "bg-teal-500", head: "bg-teal-50 text-teal-800", chip: "bg-teal-100 text-teal-800", ring: "ring-teal-200", text: "text-teal-700" },
+  { bar: "bg-indigo-500", head: "bg-indigo-50 text-indigo-800", chip: "bg-indigo-100 text-indigo-800", ring: "ring-indigo-200", text: "text-indigo-700" },
+  { bar: "bg-amber-500", head: "bg-amber-50 text-amber-800", chip: "bg-amber-100 text-amber-800", ring: "ring-amber-200", text: "text-amber-700" },
+  { bar: "bg-rose-500", head: "bg-rose-50 text-rose-800", chip: "bg-rose-100 text-rose-800", ring: "ring-rose-200", text: "text-rose-700" },
+  { bar: "bg-cyan-500", head: "bg-cyan-50 text-cyan-800", chip: "bg-cyan-100 text-cyan-800", ring: "ring-cyan-200", text: "text-cyan-700" },
+  { bar: "bg-lime-500", head: "bg-lime-50 text-lime-800", chip: "bg-lime-100 text-lime-800", ring: "ring-lime-200", text: "text-lime-700" },
+  { bar: "bg-fuchsia-500", head: "bg-fuchsia-50 text-fuchsia-800", chip: "bg-fuchsia-100 text-fuchsia-800", ring: "ring-fuchsia-200", text: "text-fuchsia-700" },
+];
+export const colorOf = (key) => {
+  const str = String(key || "");
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return PALETTE[h % PALETTE.length];
+};
+export const initials = (name) =>
+  String(name || "?").trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+
+export const Page = ({ title, subtitle, icon: Icon, accent = "emerald", actions, children }) => {
+  const a = ACCENTS[accent] || ACCENTS.emerald;
+  return (
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 lg:pt-8">
+      <header className={`relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-r ${a.banner} px-6 py-6 text-white shadow-lg sm:px-8`}>
+        <span className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/15" aria-hidden="true" />
+        <span className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-white/10" aria-hidden="true" />
+        <div className="relative flex flex-wrap items-center justify-between gap-4 pl-10 lg:pl-0">
+          <div className="flex items-center gap-4">
+            {Icon && (
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/20 ring-1 ring-white/40 backdrop-blur">
+                <Icon size={28} />
+              </span>
+            )}
+            <div>
+              <h1 className="text-[28px] font-bold leading-tight">{title}</h1>
+              {subtitle && <p className="mt-0.5 text-[14px] text-white/85">{subtitle}</p>}
+            </div>
+          </div>
+          {actions}
+        </div>
+      </header>
+      <AccentCtx.Provider value={accent}>{children}</AccentCtx.Provider>
+    </div>
+  );
+};
+
+export const Card = ({ title, subtitle, right, children, className = "" }) => (
+  <section className={`rounded-2xl border border-gray-200 bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-6 ${className}`}>
     {(title || right) && (
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        {title && <h2 className="text-[16px] font-bold text-gray-800">{title}</h2>}
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          {title && <h2 className="text-[17px] font-bold text-gray-900">{title}</h2>}
+          {subtitle && <p className="mt-0.5 text-[13px] text-gray-500">{subtitle}</p>}
+        </div>
         {right}
       </div>
     )}
@@ -79,29 +143,54 @@ export const Card = ({ title, right, children, className = "" }) => (
   </section>
 );
 
-export const Tabs = ({ tabs, value, onChange }) => (
-  <div className="mb-5 flex flex-wrap gap-1 rounded-xl bg-gray-100 p-1" role="tablist">
-    {tabs.map((t) => (
-      <button
-        key={t.key}
-        type="button"
-        role="tab"
-        aria-selected={value === t.key}
-        onClick={() => onChange(t.key)}
-        className={`rounded-lg px-4 py-2 text-[14px] font-semibold transition-colors ${
-          value === t.key ? "bg-white text-green-700 shadow-sm" : "text-gray-600 hover:text-gray-900"
-        }`}
-      >
-        {t.label}
-        {t.count !== undefined && (
-          <span className={`ml-2 rounded-full px-2 py-0.5 text-[12px] ${value === t.key ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-600"}`}>
-            {t.count}
-          </span>
-        )}
-      </button>
-    ))}
-  </div>
-);
+// Pill tabs — page colour la
+export const Tabs = ({ tabs, value, onChange }) => {
+  const a = ACCENTS[useContext(AccentCtx)] || ACCENTS.emerald;
+  return (
+    <div className="mb-6 flex gap-2 overflow-x-auto rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-gray-200" role="tablist">
+      {tabs.map((t) => {
+        const on = value === t.key;
+        const Icon = t.icon;
+        return (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onChange(t.key)}
+            className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-[14.5px] font-semibold transition-colors ${
+              on ? `${a.tab} text-white shadow-md` : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+            }`}
+          >
+            {Icon && <Icon size={17} />}
+            {t.label}
+            {t.count !== undefined && (
+              <span className={`rounded-full px-2 py-0.5 text-[12px] font-bold ${on ? "bg-white/25 text-white" : "bg-gray-100 text-gray-600"}`}>{t.count}</span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+// Colour stat tile
+export const Stat = ({ label, value, tone = "sky" }) => {
+  const t = {
+    sky: "from-sky-500 to-blue-500",
+    green: "from-emerald-500 to-green-500",
+    gray: "from-slate-400 to-slate-500",
+    red: "from-rose-500 to-red-500",
+    violet: "from-violet-500 to-purple-500",
+    amber: "from-amber-400 to-orange-500",
+  }[tone];
+  return (
+    <div className={`rounded-2xl bg-gradient-to-br ${t} px-4 py-3 text-white shadow-sm`}>
+      <p className="text-[24px] font-bold leading-none">{value}</p>
+      <p className="mt-1 text-[12.5px] font-medium text-white/90">{label}</p>
+    </div>
+  );
+};
 
 export const Field = ({ label, hint, children }) => (
   <label className="block">
@@ -112,7 +201,7 @@ export const Field = ({ label, hint, children }) => (
 );
 
 export const inputCls =
-  "w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-[14px] text-gray-800 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 disabled:bg-gray-50 disabled:text-gray-500";
+  "w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-[14px] text-gray-800 outline-none transition-shadow focus:border-green-500 focus:ring-4 focus:ring-green-100 disabled:bg-gray-50 disabled:text-gray-500";
 
 export const Btn = ({ kind = "primary", className = "", ...p }) => {
   const k = {
@@ -126,7 +215,7 @@ export const Btn = ({ kind = "primary", className = "", ...p }) => {
     <button
       type="button"
       {...p}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-[14px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 disabled:cursor-not-allowed ${k} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[14px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 disabled:cursor-not-allowed ${k} ${className}`}
     />
   );
 };
@@ -139,8 +228,12 @@ const BADGE = {
   gray: "bg-gray-100 text-gray-600 ring-gray-200",
   violet: "bg-violet-50 text-violet-700 ring-violet-200",
 };
-export const Badge = ({ color = "gray", children }) => (
-  <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold ring-1 ring-inset ${BADGE[color]}`}>{children}</span>
+const DOT = { green: "bg-green-500", red: "bg-red-500", amber: "bg-amber-500", blue: "bg-blue-500", gray: "bg-gray-400", violet: "bg-violet-500" };
+export const Badge = ({ color = "gray", dot = false, children }) => (
+  <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold ring-1 ring-inset ${BADGE[color]}`}>
+    {dot && <span className={`h-1.5 w-1.5 rounded-full ${DOT[color]}`} aria-hidden="true" />}
+    {children}
+  </span>
 );
 
 // Costing / tour status
@@ -154,10 +247,10 @@ export const TRIP_STATUS = {
 };
 export const TripStatus = ({ status }) => {
   const s = TRIP_STATUS[status] || { color: "gray", label: status || "—" };
-  return <Badge color={s.color}>{s.label}</Badge>;
+  return <Badge color={s.color} dot>{s.label}</Badge>;
 };
 
-export const Empty = ({ children }) => <div className="rounded-xl border border-dashed border-gray-300 px-4 py-10 text-center text-[14px] text-gray-500">{children}</div>;
+export const Empty = ({ children }) => <div className="rounded-2xl border border-dashed border-gray-300 bg-gray-50/60 px-4 py-12 text-center text-[14px] text-gray-500">{children}</div>;
 export const Loading = () => <div className="py-10 text-center text-[14px] text-gray-500">Loading…</div>;
 
 // ─── Modal ───
@@ -240,3 +333,133 @@ export const StaffMultiSelect = ({ staff, value, onChange, placeholder = "Select
     </div>
   );
 };
+
+// Checkbox dropdown — pala option select pannalaam (Tour Costing filter la)
+export function CheckPick({ allText, label, options, value, onChange, className = "" }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const off = (e) => box.current && !box.current.contains(e.target) && setOpen(false);
+    const esc = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", off);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", off);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  const picked = options.filter((o) => value.includes(o.value));
+  const text = !picked.length ? allText : picked.length === 1 ? picked[0].text : `${picked.length} ${label} selected`;
+  const toggle = (v) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
+  return (
+    <div className={`relative ${className}`} ref={box}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`${inputCls} flex items-center justify-between gap-2 text-left`}
+      >
+        <span className={`truncate ${picked.length ? "font-semibold" : ""}`}>{text}</span>
+        <ChevronDown size={16} className="shrink-0 text-gray-500" />
+      </button>
+      {open && (
+        <div role="listbox" aria-multiselectable="true" className="absolute left-0 z-30 mt-2 max-h-80 w-full min-w-[260px] overflow-auto rounded-2xl bg-white p-2 shadow-xl ring-1 ring-gray-200">
+          {options.map((o) => (
+            <label key={o.value} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] text-gray-800 hover:bg-gray-50">
+              <input type="checkbox" className="h-4 w-4 shrink-0 accent-emerald-600" checked={value.includes(o.value)} onChange={() => toggle(o.value)} />
+              {o.text}
+            </label>
+          ))}
+          {!options.length && <p className="px-2.5 py-2 text-[13px] text-gray-500">Nothing to pick.</p>}
+          <div className="mt-1 flex justify-between border-t border-gray-100 px-2.5 pt-2 text-[13px] font-semibold">
+            <button type="button" className="text-emerald-700 hover:underline" onClick={() => onChange(options.map((o) => o.value))}>Select all</button>
+            <button type="button" className="text-gray-600 hover:underline" onClick={() => onChange([])}>Clear</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Sales dashboard maadhiri — type pannaa list, click pannaa select (keela chip aa varum)
+export function SearchPick({ options, value, onChange, placeholder = "Search tour...", disabled = false, className = "" }) {
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    const off = (e) => box.current && !box.current.contains(e.target) && setOpen(false);
+    document.addEventListener("mousedown", off);
+    return () => document.removeEventListener("mousedown", off);
+  }, []);
+  const term = q.trim().toLowerCase();
+  const res = options.filter((o) => !term || `${o.text} ${o.sub || ""}`.toLowerCase().includes(term));
+  const add = (list) => onChange([...new Set([...value, ...list])]);
+  const toggle = (v) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
+  const allOn = res.length > 0 && res.every((o) => value.includes(o.value));
+  return (
+    <div className={`relative min-w-[220px] flex-1 ${className}`} ref={box}>
+      <Search size={16} className="pointer-events-none absolute left-3.5 top-[23px] -translate-y-1/2 text-gray-400" />
+      <input
+        className={`${inputCls} pl-10`}
+        placeholder={placeholder}
+        value={q}
+        disabled={disabled}
+        onChange={(e) => (setQ(e.target.value), setOpen(true))}
+        onFocus={() => setOpen(true)}
+        onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+      />
+      {open && !disabled && (
+        <div role="listbox" className="absolute left-0 right-0 z-30 mt-1.5 max-h-72 overflow-auto rounded-xl bg-white py-1 shadow-xl ring-1 ring-gray-200">
+          {!res.length ? (
+            <p className="px-4 py-3 text-[13px] text-gray-500">Nothing matches.</p>
+          ) : (
+            <>
+              {/* Checkbox — click pannaa tick / untick, list open-aave irukkum (pala select pannalaam) */}
+              <label className="flex cursor-pointer items-center gap-3 border-b border-gray-100 px-4 py-2 text-[13px] font-semibold text-emerald-700 hover:bg-emerald-50">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 shrink-0 accent-emerald-600"
+                  checked={allOn}
+                  onChange={() => (allOn ? onChange(value.filter((x) => !res.some((o) => o.value === x))) : add(res.map((o) => o.value)))}
+                />
+                Select all ({res.length})
+              </label>
+              {res.map((o) => (
+                <label key={o.value} className={`flex cursor-pointer items-start gap-3 px-4 py-2 hover:bg-gray-50 ${value.includes(o.value) ? "bg-emerald-50/60" : ""}`}>
+                  <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600" checked={value.includes(o.value)} onChange={() => toggle(o.value)} />
+                  <span>
+                    <span className="block text-[13.5px] font-semibold text-gray-900">{o.text}</span>
+                    {o.sub && <span className="block text-[12px] text-gray-500">{o.sub}</span>}
+                  </span>
+                </label>
+              ))}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Select panna items — chips (× vechu edukkalaam)
+export function PickChips({ options, value, onChange, allText }) {
+  if (!value.length)
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-[12.5px] font-semibold text-gray-500">
+        <ChevronDown size={13} /> {allText}
+      </span>
+    );
+  return value.map((id) => {
+    const o = options.find((x) => x.value === id);
+    return (
+      <span key={id} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 py-1 pl-3 pr-1.5 text-[12.5px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
+        {o ? o.text : id}
+        <button type="button" aria-label="Remove" className="grid h-5 w-5 place-items-center rounded-full hover:bg-emerald-100" onClick={() => onChange(value.filter((x) => x !== id))}>
+          <X size={12} />
+        </button>
+      </span>
+    );
+  });
+}

@@ -1,5 +1,3 @@
-
-
 // import React, { useState, useContext, useEffect, useCallback } from "react";
 // import { useLocation } from "react-router-dom";
 // import axios from "axios";
@@ -2504,8 +2502,6 @@
 // export default TourProfile;
 
 
-
-
 import React, { useState, useContext, useEffect, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
@@ -3590,14 +3586,21 @@ const TourProfile = () => {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label className="block font-semibold mb-1">Title</label>
+            {/* Tour Costing la irundhu create aana tour — title anga dhaan maarum (inga lock) */}
             <input
               type="text"
               placeholder="Title"
-              className="w-full p-3 border"
+              className={`w-full p-3 border ${formData.costing ? "bg-gray-100 text-gray-700 cursor-not-allowed" : ""}`}
               value={formData.title || ""}
-              onChange={(e) => handleChange(e, "title")}
+              onChange={(e) => !formData.costing && handleChange(e, "title")}
+              readOnly={!!formData.costing}
               disabled={isLoading}
             />
+            {formData.costing && (
+              <p className="mt-1 text-sm text-gray-500">
+                This title comes from Tour Costing{formData.tripCode ? ` (${formData.tripCode})` : ""}. It changes when the admin changes the costing or the tour variant name.
+              </p>
+            )}
           </div>
 
           <div>

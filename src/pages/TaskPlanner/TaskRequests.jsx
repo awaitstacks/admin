@@ -2,8 +2,8 @@
 // Staff ETA request (pudhu date) / Forward request (vera staff ku) — admin team approve / reject.
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { ArrowRight, CalendarClock, Forward } from "lucide-react";
-import { useTpApi, Page, Card, Tabs, Field, inputCls, Btn, Badge, Empty, Loading, Modal, PageToasts, fmtDay, fmtDateTime, staffName } from "./tpShared";
+import { ArrowRight, CalendarClock, Forward, ClipboardCheck } from "lucide-react";
+import { useTpApi, Page, Card, Tabs, Field, inputCls, Btn, Badge, Empty, Loading, Modal, PageToasts, fmtDay, fmtDateTime, staffName, tripName } from "./tpShared";
 
 export default function TaskRequests() {
   const api = useTpApi();
@@ -15,8 +15,11 @@ export default function TaskRequests() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(async () => {
+  // Tab (status / type) maarinaa mattum loading; approve / reject apram amaidhiyaa refresh
+  useEffect(() => {
     setRows(null);
+  }, [status, type]);
+  const load = useCallback(async () => {
     const r = await api.get("/requests", { status, ...(type ? { type } : {}) });
     if (!r.success) {
       setRows([]);
@@ -42,9 +45,9 @@ export default function TaskRequests() {
   };
 
   return (
-    <Page title="Task Requests" subtitle="Approve or reject date changes (ETA) and task forwards asked by staff.">
+    <Page icon={ClipboardCheck} accent="amber" title="Task Requests" subtitle="Approve or reject date changes (ETA) and task forwards asked by staff.">
       <PageToasts />
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-x-3">
         <Tabs
           value={status}
           onChange={setStatus}
@@ -52,9 +55,10 @@ export default function TaskRequests() {
             { key: "pending", label: "Waiting", count: counts.pending || 0 },
             { key: "approved", label: "Approved", count: counts.approved || 0 },
             { key: "rejected", label: "Rejected", count: counts.rejected || 0 },
+            { key: "withdrawn", label: "Revoked history", count: counts.withdrawn || 0 },
           ]}
         />
-        <select className={`${inputCls} w-auto`} value={type} onChange={(e) => setType(e.target.value)} aria-label="Request type">
+        <select className={`${inputCls} mb-6 sm:w-56`} value={type} onChange={(e) => setType(e.target.value)} aria-label="Request type">
           <option value="">ETA and forward</option>
           <option value="eta">ETA only</option>
           <option value="forward">Forward only</option>
@@ -64,14 +68,14 @@ export default function TaskRequests() {
       {!rows ? (
         <Loading />
       ) : !rows.length ? (
-        <Empty>{status === "pending" ? "No requests waiting. All caught up." : "No requests here."}</Empty>
+        <Empty>{status === "pending" ? "No requests waiting. All caught up." : status === "withdrawn" ? "No staff has withdrawn a request." : "No requests here."}</Empty>
       ) : (
         <ul className="space-y-3">
           {rows.map((r) => {
             const t = r.task || {};
             return (
-              <li key={r._id}>
-                <Card>
+              <li key={r._id} className={`overflow-hidden rounded-2xl border-l-[6px] ${r.type === "eta" ? "border-amber-400" : "border-blue-500"}`}>
+                <Card className="rounded-l-none">
                   <div className="flex flex-wrap items-start gap-4">
                     <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${r.type === "eta" ? "bg-amber-50 text-amber-700" : "bg-blue-50 text-blue-700"}`}>
                       {r.type === "eta" ? <CalendarClock size={20} /> : <Forward size={20} />}
@@ -81,7 +85,7 @@ export default function TaskRequests() {
                         <Badge color={r.type === "eta" ? "amber" : "blue"}>{r.type === "eta" ? "ETA request" : "Forward request"}</Badge>
                         <span className="font-semibold text-gray-900">{t.title || "Task removed"}</span>
                         {t.tripCode && <span className="font-mono text-[13px] text-gray-600">{t.tripCode}</span>}
-                        {t.variantName && <span className="text-[13px] text-gray-500">{t.variantName}{t.tripStartDate ? ` · starts ${fmtDay(t.tripStartDate)}` : ""}</span>}
+                        {t.variantName && <span className="text-[13px] text-gray-500">{tripName(t.variantName, t.tripStartDate)}{t.tripStartDate ? ` · starts ${fmtDay(t.tripStartDate)}` : ""}</span>}
                       </div>
                       <p className="text-[14px] text-gray-700">
                         <b>{staffName(r.requestedBy)}</b>
@@ -94,18 +98,24 @@ export default function TaskRequests() {
                           </>
                         ) : (
                           <>
-                            {" "}wants to give this task to <b>{staffName(r.toStaff)}</b>
+                            {" "}wants to give this task to <b>{(r.toStaffs?.length ? r.toStaffs : [r.toStaff]).map(staffName).join(", ")}</b>
                           </>
                         )}
                       </p>
                       <p className="rounded-lg bg-gray-50 px-3 py-2 text-[13.5px] text-gray-700">“{r.reason}”</p>
                       <p className="text-[12.5px] text-gray-500">
                         Asked {fmtDateTime(r.createdAt)}
-                        {r.status !== "pending" && (
+                        {r.status === "withdrawn" ? (
                           <>
-                            {" "}· {r.status === "approved" ? "Approved" : "Rejected"} by {r.decidedBy?.name || "—"} {fmtDateTime(r.decidedAt)}
-                            {r.decisionNote ? ` · “${r.decisionNote}”` : ""}
+                            {" "}· <b className="text-gray-700">Withdrawn by {r.decidedBy?.name || staffName(r.requestedBy)}</b> {fmtDateTime(r.decidedAt)}
                           </>
+                        ) : (
+                          r.status !== "pending" && (
+                            <>
+                              {" "}· {r.status === "approved" ? "Approved" : "Rejected"} by {r.decidedBy?.name || "—"} {fmtDateTime(r.decidedAt)}
+                              {r.decisionNote ? ` · “${r.decisionNote}”` : ""}
+                            </>
+                          )
                         )}
                       </p>
                     </div>
@@ -115,7 +125,9 @@ export default function TaskRequests() {
                         <Btn onClick={() => (setNote(""), setDeciding({ req: r, decision: "approve" }))}>Approve</Btn>
                       </div>
                     ) : (
-                      <Badge color={r.status === "approved" ? "green" : "red"}>{r.status === "approved" ? "Approved" : "Rejected"}</Badge>
+                      <Badge color={r.status === "approved" ? "green" : r.status === "withdrawn" ? "gray" : "red"}>
+                        {r.status === "approved" ? "Approved" : r.status === "withdrawn" ? "Withdrawn" : "Rejected"}
+                      </Badge>
                     )}
                   </div>
                 </Card>
@@ -142,7 +154,9 @@ export default function TaskRequests() {
             {deciding.decision === "approve"
               ? deciding.req.type === "eta"
                 ? `The task date will change to ${fmtDay(deciding.req.newDate)}.`
-                : `The task will move to ${deciding.req.toStaff?.fullName || "the new employee"} and leave ${deciding.req.requestedBy?.fullName || "the current employee"}'s list.`
+                : (deciding.req.toStaffs?.length || 0) > 1
+                  ? `The task will move to ${deciding.req.toStaffs.map((x) => x?.fullName).join(", ")} (each gets their own copy) and leave ${deciding.req.requestedBy?.fullName || "the current employee"}'s list.`
+                  : `The task will move to ${deciding.req.toStaff?.fullName || "the new employee"} and leave ${deciding.req.requestedBy?.fullName || "the current employee"}'s list.`
               : "The employee will see that the request was rejected, with your note."}
           </p>
           <Field label={deciding.decision === "approve" ? "Note (optional)" : "Reason for rejecting"}>

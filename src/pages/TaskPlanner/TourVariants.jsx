@@ -2,8 +2,8 @@
 // Standard tour name (variant) create + list. Trip code (AV) mudhal costing la set aagum.
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { Pencil, Search } from "lucide-react";
-import { useTpApi, Page, Card, Tabs, Field, inputCls, Btn, Badge, Empty, Loading, Modal, PageToasts, fmtDay } from "./tpShared";
+import { Pencil, Search, Layers, Trash2 } from "lucide-react";
+import { colorOf, initials, useTpApi, Page, Card, Tabs, Field, inputCls, Btn, Badge, Empty, Loading, Modal, PageToasts, fmtDay } from "./tpShared";
 
 export default function TourVariants() {
   const api = useTpApi();
@@ -13,6 +13,17 @@ export default function TourVariants() {
   const [saving, setSaving] = useState(false);
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState(null); // { _id, name }
+  const [del, setDel] = useState(null); // delete confirm — variant
+  const [deleting, setDeleting] = useState(false);
+  const doDelete = async () => {
+    setDeleting(true);
+    const r = await api.del(`/variants/${del._id}`);
+    setDeleting(false);
+    if (!r.success) return toast.error(r.message);
+    toast.success(r.message || "Variant deleted.");
+    setDel(null);
+    load();
+  };
 
   const load = useCallback(async () => {
     const r = await api.get("/variants");
@@ -26,9 +37,28 @@ export default function TourVariants() {
     load();
   }, [load]);
 
-  const create = async (e) => {
-    e.preventDefault();
+  // Similar name check — "Agra" type pannaa, "Agra Varanasi" already irundhaa confirm kekkanum
+  const [similar, setSimilar] = useState(null); // [variants] — confirm modal
+  const norm = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  const similarTo = (n) => {
+    const a = norm(n);
+    if (!a) return [];
+    const aw = a.split(" ")[0];
+    return (list || []).filter((v) => {
+      const b = norm(v.name);
+      if (!b || b === a) return false; // exact same — server "already exists" sollum
+      const bw = b.split(" ")[0];
+      return b.startsWith(a) || a.startsWith(b) || (aw.length >= 3 && aw === bw);
+    });
+  };
+  const create = async (e, confirmed = false) => {
+    e?.preventDefault?.();
     if (!name.trim()) return toast.error("Please enter the tour name.");
+    if (!confirmed) {
+      const sim = similarTo(name);
+      if (sim.length) return setSimilar(sim);
+    }
+    setSimilar(null);
     setSaving(true);
     const r = await api.post("/variants", { name });
     setSaving(false);
@@ -50,7 +80,7 @@ export default function TourVariants() {
   const shown = (list || []).filter((v) => `${v.name} ${v.code || ""}`.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
-    <Page title="Tour Variants" subtitle="Standard tour names. Costing and tasks use these names.">
+    <Page icon={Layers} accent="violet" title="Tour Variants" subtitle="Standard tour names. Costing and tasks use these names.">
       <PageToasts />
       <Tabs
         value={tab}
@@ -65,7 +95,7 @@ export default function TourVariants() {
         <Card className="max-w-xl">
           <form onSubmit={create} className="space-y-4">
             <Field label="Tour name" hint="Example: Agra Varanasi. The trip code (like AV) is set when you create the first costing.">
-              <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Tour name" maxLength={120} autoFocus />
+              <input className={`${inputCls} uppercase placeholder:normal-case`} value={name} onChange={(e) => setName(e.target.value.toUpperCase())} placeholder="Tour name" maxLength={120} autoFocus />
             </Field>
             <Btn type="submit" disabled={saving}>
               {saving ? "Creating…" : "Create variant"}
@@ -103,8 +133,13 @@ export default function TourVariants() {
                 <tbody className="divide-y divide-gray-100">
                   {shown.map((v) => (
                     <tr key={v._id} className={v.active ? "" : "text-gray-400"}>
-                      <td className="py-3 pr-3 font-semibold text-gray-800">{v.name}</td>
-                      <td className="py-3 pr-3">{v.code ? <span className="font-mono font-semibold">{v.code}</span> : <span className="text-[13px] text-gray-400">Set on first costing</span>}</td>
+                      <td className="py-3 pr-3">
+                        <span className="flex items-center gap-3">
+                          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[14px] font-bold ${colorOf(v.name).chip}`}>{initials(v.name)}</span>
+                          <span className="font-semibold text-gray-800">{v.name}</span>
+                        </span>
+                      </td>
+                      <td className="py-3 pr-3">{v.code ? <span className={`rounded-lg px-2 py-0.5 font-mono font-bold ${colorOf(v.name).chip}`}>{v.code}</span> : <span className="text-[13px] text-gray-400">Set on first costing</span>}</td>
                       <td className="py-3 pr-3">{v.tripCount}</td>
                       <td className="py-3 pr-3">{v.lastTripDate ? fmtDay(v.lastTripDate) : "—"}</td>
                       <td className="py-3 pr-3">
@@ -117,9 +152,17 @@ export default function TourVariants() {
                         </button>
                       </td>
                       <td className="py-3 text-right">
-                        <Btn kind="light" className="px-3 py-1.5 text-[13px]" onClick={() => setEdit({ _id: v._id, name: v.name })}>
-                          <Pencil size={14} /> Rename
-                        </Btn>
+                        <span className="inline-flex gap-2">
+                          <Btn kind="light" className="px-3 py-1.5 text-[13px]" onClick={() => setEdit({ _id: v._id, name: v.name })}>
+                            <Pencil size={14} /> Rename
+                          </Btn>
+                          {/* Costing illaadha variant mattum delete — costing irundhaa Inactive pannalaam */}
+                          <span title={v.tripCount ? "This variant has costings. Make it inactive instead." : "Delete this variant"}>
+                            <Btn kind="ghostDanger" className="px-3 py-1.5 text-[13px] disabled:cursor-not-allowed disabled:opacity-40" disabled={v.tripCount > 0} onClick={() => setDel(v)}>
+                              <Trash2 size={14} /> Delete
+                            </Btn>
+                          </span>
+                        </span>
                       </td>
                     </tr>
                   ))}
@@ -128,6 +171,51 @@ export default function TourVariants() {
             </div>
           )}
         </Card>
+      )}
+
+      {similar && (
+        <Modal
+          title="A similar variant already exists"
+          onClose={() => setSimilar(null)}
+          footer={
+            <>
+              <Btn kind="light" onClick={() => setSimilar(null)}>No, don't create</Btn>
+              <Btn disabled={saving} onClick={() => create(null, true)}>{saving ? "Creating…" : `Yes, create "${name.trim()}"`}</Btn>
+            </>
+          }
+        >
+          <p className="text-[14px] text-gray-700">
+            You're creating <b>{name.trim()}</b>. {similar.length === 1 ? "This variant" : "These variants"} already {similar.length === 1 ? "exists" : "exist"}:
+          </p>
+          <ul className="mt-3 space-y-1.5">
+            {similar.map((v) => (
+              <li key={v._id} className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-2.5 text-[14px]">
+                <span className="font-semibold text-gray-900">{v.name}</span>
+                {v.code && <span className="text-[12px] font-semibold text-amber-800">{v.code}</span>}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-[14px] text-gray-700">If it's the same tour, use the existing variant instead. Create a new one only if it's a different tour.</p>
+        </Modal>
+      )}
+
+      {del && (
+        <Modal
+          title="Delete variant?"
+          onClose={() => setDel(null)}
+          footer={
+            <>
+              <Btn kind="light" onClick={() => setDel(null)}>Cancel</Btn>
+              <Btn kind="danger" disabled={deleting} onClick={doDelete}>
+                <Trash2 size={15} /> {deleting ? "Deleting…" : "Delete variant"}
+              </Btn>
+            </>
+          }
+        >
+          <p className="text-[14px] text-gray-700">
+            <b>{del.name}</b> will be removed. It has no costings, so nothing else changes. This can't be undone.
+          </p>
+        </Modal>
       )}
 
       {edit && (
@@ -142,7 +230,7 @@ export default function TourVariants() {
           }
         >
           <Field label="Tour name" hint="Costings and staff tasks will show the new name. Tours already created keep their own title.">
-            <input className={inputCls} value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} maxLength={120} autoFocus />
+            <input className={`${inputCls} uppercase`} value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value.toUpperCase() })} maxLength={120} autoFocus />
           </Field>
         </Modal>
       )}
