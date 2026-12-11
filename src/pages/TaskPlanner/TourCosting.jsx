@@ -3,7 +3,7 @@
 // Inga create aana trip, Add Tour page la dropdown la varum.
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { Pencil, Search, SkipForward, Calculator, Plus, CalendarDays, X } from "lucide-react";
+import { Pencil, Search, SkipForward, Calculator, Plus, CalendarDays, X, RefreshCw } from "lucide-react";
 import { useTpApi, Page, Card, Tabs, Field, inputCls, Btn, TripStatus, TRIP_STATUS, Empty, Loading, Modal, PageToasts, fmtDay, todayIST, Stat, PALETTE, SearchPick, PickChips } from "./tpShared";
 
 // "AGRA VARANASI FEB 2027" — tour name + trip start month & year
@@ -58,11 +58,30 @@ export default function TourCosting() {
   }, [loadVariants]);
   useEffect(() => {
     loadTrips();
-  }, [loadTrips]);
+    // Auto update — 1 nimishathukku oru thadava + indha tab ku thirumba vandhaa (Add Tour la tour create pannadhu thaanaa varum)
+    const back = () => document.visibilityState === "visible" && (loadTrips(), loadVariants());
+    const tick = setInterval(back, 60 * 1000);
+    window.addEventListener("focus", back);
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      clearInterval(tick);
+      window.removeEventListener("focus", back);
+      document.removeEventListener("visibilitychange", back);
+    };
+  }, [loadTrips, loadVariants]);
   useEffect(() => {
     setSkip(false);
     loadNext(form.variantId);
   }, [form.variantId, loadNext]);
+
+  // Refresh — page reload illaama pudhu data (tour create / cancel aanadhu ellaam update aagum). Filter apdiye irukkum.
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = async () => {
+    setRefreshing(true);
+    await Promise.all([loadVariants(), loadTrips(), form.variantId ? loadNext(form.variantId) : null]);
+    setRefreshing(false);
+    toast.success("Updated with the latest data.");
+  };
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const blocked = next?.blockedBy || ""; // kadaisi trip ku tour illa → adutha code illa
@@ -331,6 +350,9 @@ export default function TourCosting() {
               />
               <Btn kind="light" disabled={!isFiltered} onClick={() => setFilter(EMPTY_F)}>
                 <X size={15} /> Clear
+              </Btn>
+              <Btn kind="light" disabled={refreshing} onClick={refresh} title="Load the latest costings">
+                <RefreshCw size={15} className={refreshing ? "animate-spin motion-reduce:animate-none" : ""} /> {refreshing ? "Refreshing…" : "Refresh"}
               </Btn>
             </div>
             <div className="flex flex-wrap items-center gap-1.5 sm:col-span-2 lg:col-span-4">

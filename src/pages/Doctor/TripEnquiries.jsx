@@ -3059,14 +3059,14 @@ const ConfirmModal = ({ open, type, name, fitCode, sub, onConfirm, onCancel, zon
                         {/* GV Share — Vinoth / Giridhar / Tour admin / Admin ku mattum */}
                         {showGvShare && (
                             <div style={{ border: "1px dashed #CBD5E1", borderRadius: "10px", padding: "10px 12px", background: "#F8FAFC" }}>
-                                <div style={{ fontSize: "12px", fontWeight: 800, color: "#0C447C", marginBottom: "8px" }}>🤝 GV Share <span style={{ color: "#94a3b8", fontWeight: 500 }}>(optional)</span></div>
+                                <div style={{ fontSize: "12px", fontWeight: 800, color: "#0C447C", marginBottom: "8px" }}>🤝 GV Share &amp; Savings <span style={{ color: "#94a3b8", fontWeight: 500 }}>(optional)</span></div>
                                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                                     <div>
-                                        <label style={lblStyle}>Vinoth (GVEMP008) share (₹)</label>
+                                        <label style={lblStyle}>GV share (₹)</label>
                                         <input type="number" min="0" placeholder="e.g. 5000" value={shareVinoth} onChange={(e) => setShareVinoth(e.target.value)} style={inpStyle} />
                                     </div>
                                     <div>
-                                        <label style={lblStyle}>Giridharan (GVEMP009) share (₹)</label>
+                                        <label style={lblStyle}>GV savings (₹)</label>
                                         <input type="number" min="0" placeholder="e.g. 3000" value={shareGiridhar} onChange={(e) => setShareGiridhar(e.target.value)} style={inpStyle} />
                                     </div>
                                 </div>
@@ -3456,14 +3456,14 @@ const EditEnquiryModal = ({ open, data, onClose, onSave, zones = [], onSaveZones
 
                     {/* GV Share — Vinoth / Giridhar / Tour admin / Admin ku mattum */}
                     {showGvShare && data?.status === "accepted" && <div>
-                        <div style={sec}><span style={{ background: "#F1F5F9", borderRadius: "6px", padding: "4px 8px" }}>🤝</span> GV Share</div>
+                        <div style={sec}><span style={{ background: "#F1F5F9", borderRadius: "6px", padding: "4px 8px" }}>🤝</span> GV Share &amp; Savings</div>
                         <div className="eq-edit-grid2c">
                             <div>
-                                <label style={lbl}>Vinoth (GVEMP008) share (₹)</label>
+                                <label style={lbl}>GV share (₹)</label>
                                 <input type="number" min="0" name="shareVinoth" value={form.shareVinoth ?? ""} onChange={handleChange} placeholder="e.g. 5000" style={inp} />
                             </div>
                             <div>
-                                <label style={lbl}>Giridharan (GVEMP009) share (₹)</label>
+                                <label style={lbl}>GV savings (₹)</label>
                                 <input type="number" min="0" name="shareGiridhar" value={form.shareGiridhar ?? ""} onChange={handleChange} placeholder="e.g. 3000" style={inp} />
                             </div>
                         </div>
@@ -4512,7 +4512,7 @@ const TripEnquiries = ({ adminView = false }) => {
                                                         {e.salesValue && <div style={{ padding: "6px 0", borderBottom: "0.5px solid #f1f5f9" }}><strong>Sales Value:</strong> ₹{e.salesValue.toLocaleString("en-IN")}</div>}
                                                         {e.pickupDate && <div style={{ padding: "6px 0", borderBottom: "0.5px solid #f1f5f9" }}><strong>Pickup Date:</strong> {new Date(e.pickupDate).toLocaleDateString("en-IN")}</div>}
                                                         {e.pickupTime && <div style={{ padding: "6px 0", borderBottom: "0.5px solid #f1f5f9" }}><strong>Pickup Time:</strong> {e.pickupTime}</div>}
-                                                        {gvShareOk && e.gvShare && <div style={{ padding: "6px 0", borderBottom: "0.5px solid #f1f5f9" }}><strong>GV Share:</strong> Vinoth (GVEMP008) {gvShareText(e.gvShare.vinoth)} · Giridharan (GVEMP009) {gvShareText(e.gvShare.giridhar)}</div>}
+                                                        {gvShareOk && e.gvShare && <div style={{ padding: "6px 0", borderBottom: "0.5px solid #f1f5f9" }}><strong>GV share:</strong> {gvShareText(e.gvShare.vinoth)} · <strong>GV savings:</strong> {gvShareText(e.gvShare.giridhar)}</div>}
                                                         {e.dropDate && <div style={{ padding: "6px 0", borderBottom: "0.5px solid #f1f5f9" }}><strong>Drop:</strong> {new Date(e.dropDate).toLocaleDateString("en-IN")}{e.dropTime ? ` ${e.dropTime}` : ""}{e.dropPlace ? ` · ${e.dropPlace}` : ""}</div>}
                                                         {e.pickupPlace && <div style={{ padding: "6px 0", borderBottom: "0.5px solid #f1f5f9" }}><strong>Pickup Place:</strong> {e.pickupPlace}</div>}
                                                         {e.fitStates?.length > 0 && (
@@ -4818,7 +4818,7 @@ const TripEnquiries = ({ adminView = false }) => {
                                                         {
                                                             head: e.status === "accepted" ? (e.isCancelled ? "🚫 Acceptance (Cancelled)" : e.isClosed ? "🔒 Acceptance (Closed)" : "✅ Acceptance") : "👥 More Info", color: e.isCancelled ? "#9F1239" : e.status === "accepted" ? "#3B6D11" : "#7c3aed",
                                                             rows: e.status === "accepted"
-                                                                ? [["Sales Value", e.salesValue ? `₹${e.salesValue.toLocaleString("en-IN")}` : "—"], ["Pickup Date", e.pickupDate ? new Date(e.pickupDate).toLocaleDateString("en-IN") : "—"], ["Pickup Time", e.pickupTime || "—"], ["Pickup Place", e.pickupPlace || "—"], ["Drop", e.dropDate ? `${new Date(e.dropDate).toLocaleDateString("en-IN")}${e.dropTime ? ` ${e.dropTime}` : ""}` : "—"], ["Drop Place", e.dropPlace || "—"], ...(gvShareOk && e.gvShare ? [["GV Share · Vinoth (GVEMP008)", gvShareText(e.gvShare.vinoth)], ["GV Share · Giridharan (GVEMP009)", gvShareText(e.gvShare.giridhar)]] : []), ["Source", e.source || "—"], ["Raised By", raisedByLabel(e)], ...(e.isClosed ? [["Closed On", e.closedAt ? `${new Date(e.closedAt).toLocaleDateString("en-IN")}${e.autoClosed ? " (auto)" : ""}` : "—"]] : []), ...(e.isCancelled ? cancelRows(e) : [])]
+                                                                ? [["Sales Value", e.salesValue ? `₹${e.salesValue.toLocaleString("en-IN")}` : "—"], ["Pickup Date", e.pickupDate ? new Date(e.pickupDate).toLocaleDateString("en-IN") : "—"], ["Pickup Time", e.pickupTime || "—"], ["Pickup Place", e.pickupPlace || "—"], ["Drop", e.dropDate ? `${new Date(e.dropDate).toLocaleDateString("en-IN")}${e.dropTime ? ` ${e.dropTime}` : ""}` : "—"], ["Drop Place", e.dropPlace || "—"], ...(gvShareOk && e.gvShare ? [["GV share", gvShareText(e.gvShare.vinoth)], ["GV savings", gvShareText(e.gvShare.giridhar)]] : []), ["Source", e.source || "—"], ["Raised By", raisedByLabel(e)], ...(e.isClosed ? [["Closed On", e.closedAt ? `${new Date(e.closedAt).toLocaleDateString("en-IN")}${e.autoClosed ? " (auto)" : ""}` : "—"]] : []), ...(e.isCancelled ? cancelRows(e) : [])]
                                                                 : [...(e.status === "rejected" ? [["Reopens To", stageLabels[restoreStageOf(e)]]] : []), ["Rate Shared", e.isRatePassed ? "💰 Yes" : "No"], ["Adults", `${e.adults || 0}`], ["Children", `${e.children || 0}`], ["Infants", `${e.infants || 0}`], ["Source", e.source || "—"], ["Raised By", raisedByLabel(e)]],
                                                             extra: e.specialRequests,
                                                             fitStates: e.status === "accepted" ? e.fitStates : null,

@@ -9,10 +9,10 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { AlertTriangle, BellOff, BellRing, CalendarClock, CheckCircle2, Forward, RotateCcw, Volume2, CornerDownRight, SlidersHorizontal } from "lucide-react";
+import { AlertTriangle, BellOff, BellRing, CalendarClock, CheckCircle2, Forward, RotateCcw, Volume2, CornerDownRight, SlidersHorizontal, Repeat } from "lucide-react";
 import { StaffContext } from "./StaffContext";
 import { fetchMyTasks, dueInfo, TASKS_CHANGED, desktopAlertsSupported, playChime, testAlert, TONES, getTone, setTone, previewTone, isAlarmOn, setAlarmOn, getAlarmSettings, setAlarmSettings, ALARM_DEFAULTS, FAST_OPTIONS, SLOW_OPTIONS, VOLUMES, setAlarmOwner } from "./taskReminders";
-import { Tabs, Field, inputCls, Btn, Badge, Empty, Loading, Modal, fmtDay, fmtDayW, fmtDateTime, staffName, tripName } from "../pages/TaskPlanner/tpShared";
+import { Tabs, Field, inputCls, Btn, Badge, Empty, Loading, Modal, fmtDay, fmtDayW, fmtDateTime, staffName, tripName, SearchPick, PickChips } from "../pages/TaskPlanner/tpShared";
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
 const api = async (method, path, body) => {
@@ -34,6 +34,7 @@ const bucketOf = (t, today) => {
   if (t.reopenedAt) return "pending"; // Reopen pannadhu
   return "uncompleted"; // ETA / forward aagi vandhadhu — ingaye date wise
 };
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const isOverdue = (t, today) => t.status === "pending" && t.dueDate && t.dueDate < today && !(t.remindDates || []).includes(today);
 const byOriginalDate = (a, b) =>
   String(a.originalDueDate || a.dueDate).localeCompare(String(b.originalDueDate || b.dueDate)) || String(a.tripStartDate).localeCompare(String(b.tripStartDate));
@@ -108,6 +109,11 @@ function TaskCard({ t, today, onAction }) {
             <h3 className="text-[15.5px] font-bold text-gray-900">{t.title}</h3>
             {open && isToday && <Badge color="green" dot>Today</Badge>}
             {late && <Badge color="red" dot>Overdue</Badge>}
+            {t.repeatEvery && (
+              <Badge color="amber">
+                <Repeat size={12} /> {t.repeatEvery === "week" ? "Every week" : "Every month"}
+              </Badge>
+            )}
             {t.kind !== "manual" && t.tripCode && (
               <Badge color={t.baseOn === "vendor" ? "violet" : "blue"}>{t.baseOn === "vendor" ? "Vendor start" : "Trip start"}{t.daysBefore != null ? ` − ${t.daysBefore} days` : ""}</Badge>
             )}
@@ -286,15 +292,17 @@ export default function MyTasks() {
 
   // Mark complete / Withdraw / Reopen — mudhalla confirm kekkum, apram dhaan pannum
   const [confirm, setConfirm] = useState(null); // { kind, task }
-  const [doneMonth, setDoneMonth] = useState(""); // Completed tab — "" = all months
+  // Filters — ellaa tab kum: year / month (remind date) / trip
+  const NO_FILT = { fy: "", fm: "", ty: "", tm: "", trips: [] };
+  const [filt, setFilt] = useState(NO_FILT);
   const [clearAsk, setClearAsk] = useState(false);
   const doClear = async () => {
     setBusy(true);
-    const r = await api("post", "/my/tasks/clear-completed", { month: doneMonth || "all" });
+    // Filter la theriyura completed tasks mattum clear
+    const r = await api("post", "/my/tasks/clear-completed", filtered ? { ids: list.map((t) => t._id) } : { month: "all" });
     setBusy(false);
     if (!r.success) return toast.error(r.message);
     setClearAsk(false);
-    setDoneMonth("");
     toast.success(r.message);
     return changed();
   };
@@ -369,17 +377,43 @@ export default function MyTasks() {
     toast.info(next ? "Alarm is on." : "Alarm is off. You will still see reminders on this page.");
   };
 
+  // Filter options — tasks la irundhu (year, trip)
+  const dayOfT = (t) => String(t.originalDueDate || t.dueDate || "");
+  const allT = data || [];
+  const years = [...new Set(allT.map((t) => dayOfT(t).slice(0, 4)).filter(Boolean))].sort().reverse();
+  const tripOpts = [...new Map(allT.filter((t) => t.tripCode).map((t) => [t.tripCode, t])).values()]
+    .sort((a, b) => String(a.tripStartDate).localeCompare(String(b.tripStartDate)))
+    .map((t) => ({ value: t.tripCode, text: `${t.tripCode} · ${tripName(t.variantName, t.tripStartDate)}`, sub: t.tripStartDate ? `Trip starts ${fmtDay(t.tripStartDate)}` : "" }));
+  if (allT.some((t) => !t.tripCode)) tripOpts.push({ value: "none", text: "No trip (manual and repeating tasks)", sub: "" });
+  const filtered = !!(filt.fy || filt.fm || filt.ty || filt.tm || filt.trips.length);
+  // From year + month, To year + month (Task Scheduler maadhiri). Year illaama month mattum — ellaa year layum andha month
+  const dateOk = (d) => {
+    const ym = d.slice(0, 7);
+    const m = ym.slice(5, 7);
+    if (filt.fy && ym < `${filt.fy}-${filt.fm || "01"}`) return false;
+    if (filt.ty && ym > `${filt.ty}-${filt.tm || "12"}`) return false;
+    const lo = !filt.fy && filt.fm;
+    const hi = !filt.ty && filt.tm;
+    if (lo && hi) return lo <= hi ? m >= lo && m <= hi : m >= lo || m <= hi;
+    if (lo) return filt.ty ? m >= lo : m === lo;
+    if (hi) return filt.fy ? m <= hi : m === hi;
+    return true;
+  };
+  const matchF = (t) => {
+    if (!t) return false;
+    if (!dateOk(dayOfT(t))) return false;
+    if (filt.trips.length) return filt.trips.includes(t.tripCode || "none");
+    return true;
+  };
   const groups = { uncompleted: [], pending: [], forwarded: [], completed: [] };
-  (data || []).forEach((t) => groups[bucketOf(t, today)].push(t));
+  allT.filter(matchF).forEach((t) => groups[bucketOf(t, today)].push(t));
   Object.keys(groups).forEach((k) => groups[k].sort(byOriginalDate));
   groups.completed.sort((a, b) => String(b.completedAt).localeCompare(String(a.completedAt)));
-  const lateCount = groups.pending.filter((t) => isOverdue(t, today)).length;
+  const fwdShown = fwdOut.filter((f) => matchF(f.task));
+  // Mela header — filter paakkaama (inniku enna pannanum)
+  const lateCount = allT.filter((t) => bucketOf(t, today) === "pending" && isOverdue(t, today)).length;
   const { count } = dueInfo(data, today);
-  // Completed — month wise paakkalaam + clear (staff page la mattum maraiyum; admin pages la eppovum theriyum)
-  const monthOf = (d) => (d ? new Date(new Date(d).getTime() + 330 * 60000).toISOString().slice(0, 7) : ""); // IST month
-  const doneMonths = [...new Set(groups.completed.map((t) => monthOf(t.completedAt)).filter(Boolean))].sort().reverse();
-  const monthLabel = (m) => new Date(`${m}-01T00:00:00`).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
-  const list = tab === "completed" && doneMonth ? groups.completed.filter((t) => monthOf(t.completedAt) === doneMonth) : groups[tab];
+  const list = groups[tab];
 
   return (
     <div className="mx-auto max-w-4xl px-4 pb-16 pt-16 sm:px-6 lg:pt-8">
@@ -502,28 +536,58 @@ export default function MyTasks() {
         </Modal>
       )}
 
+      {/* Filters — From year + month · To year + month · Trip (search, pala trip) — ellaa tab kum */}
+      {data && allT.length > 0 && (
+        <div className="mb-4 space-y-2.5 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-gray-200">
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {[
+              ["From", "fy", "fm"],
+              ["To", "ty", "tm"],
+            ].map(([label, yk, mk]) => (
+              <div key={label} className="flex items-center gap-1.5" role="group" aria-label={`${label} year and month`}>
+                <span className="w-10 shrink-0 text-[13px] font-semibold text-gray-500">{label}</span>
+                <select className={`${inputCls} py-2`} aria-label={`${label} year`} value={filt[yk]} onChange={(e) => setFilt({ ...filt, [yk]: e.target.value })}>
+                  <option value="">All years</option>
+                  {years.map((y) => <option key={y} value={y}>{y}</option>)}
+                </select>
+                <select className={`${inputCls} py-2`} aria-label={`${label} month`} value={filt[mk]} onChange={(e) => setFilt({ ...filt, [mk]: e.target.value })}>
+                  <option value="">All months</option>
+                  {MONTHS.map((n, i) => <option key={n} value={String(i + 1).padStart(2, "0")}>{n}</option>)}
+                </select>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <SearchPick placeholder="Search trip..." options={tripOpts} value={filt.trips} onChange={(list) => setFilt({ ...filt, trips: list })} />
+            <button type="button" disabled={!filtered} onClick={() => setFilt(NO_FILT)}
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 text-[13.5px] font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40">
+              Clear
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <PickChips allText="All trips" options={tripOpts} value={filt.trips} onChange={(list) => setFilt({ ...filt, trips: list })} />
+            <span className="ml-auto text-[12px] text-gray-500">Dates go by the task&apos;s remind date.</span>
+          </div>
+        </div>
+      )}
+
       <Tabs
         value={tab}
         onChange={setTab}
         tabs={[
           { key: "uncompleted", label: "Uncompleted", count: data ? groups.uncompleted.length : undefined },
           { key: "pending", label: "Pending", count: data ? groups.pending.length : undefined },
-          { key: "forwarded", label: "Forwarded", count: data ? groups.forwarded.length + fwdOut.length : undefined },
+          { key: "forwarded", label: "Forwarded", count: data ? groups.forwarded.length + fwdShown.length : undefined },
           { key: "completed", label: "Completed", count: data ? groups.completed.length : undefined },
         ]}
       />
 
       {data && tab === "completed" && groups.completed.length > 0 && (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5">
-          <label className="text-[13px] font-semibold text-gray-600" htmlFor="done-month">Month</label>
-          <select id="done-month" value={doneMonth} onChange={(e) => setDoneMonth(e.target.value)} className="h-9 rounded-lg border border-gray-300 bg-white px-2.5 text-[14px] text-gray-800">
-            <option value="">All months</option>
-            {doneMonths.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
-          </select>
-          <span className="text-[13px] text-gray-500">{list.length} completed</span>
+          <span className="text-[13px] text-gray-600">{list.length} completed{filtered ? " for these filters" : ""}</span>
           <button type="button" onClick={() => setClearAsk(true)} disabled={!list.length}
             className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 text-[13px] font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50">
-            Clear {doneMonth ? monthLabel(doneMonth) : "all"} completed
+            Clear {filtered ? "these" : "all"} completed
           </button>
         </div>
       )}
@@ -540,7 +604,7 @@ export default function MyTasks() {
           }
         >
           <p className="text-[14px] text-gray-700">
-            {list.length} completed task{list.length === 1 ? "" : "s"} {doneMonth ? `from ${monthLabel(doneMonth)} ` : ""}will be removed from your list.
+            {list.length} completed task{list.length === 1 ? "" : "s"} {filtered ? "shown with your filters " : ""}will be removed from your list.
           </p>
           <p className="mt-2 rounded-xl bg-gray-50 px-4 py-3 text-[13px] text-gray-600">
             This only cleans up your page. The tasks stay saved, and the admin team can still see them in Task Scheduler and Employee Performance.
@@ -550,17 +614,17 @@ export default function MyTasks() {
 
       {!data ? (
         <Loading />
-      ) : !list.length && !(tab === "forwarded" && fwdOut.length) ? (
-        <Empty>{EMPTY_TEXT[tab]}</Empty>
+      ) : !list.length && !(tab === "forwarded" && fwdShown.length) ? (
+        <Empty>{filtered ? "No tasks for these filters." : EMPTY_TEXT[tab]}</Empty>
       ) : (
         <ul className="space-y-3">
           {list.map((t) => (
             <TaskCard key={t._id} t={t} today={today} onAction={onAction} />
           ))}
-          {tab === "forwarded" && fwdOut.length > 0 && (
+          {tab === "forwarded" && fwdShown.length > 0 && (
             <>
               {list.length > 0 && <li className="pt-2 text-[13px] font-semibold text-gray-500">Forwarded and approved</li>}
-              {fwdOut.map((f) => (
+              {fwdShown.map((f) => (
                 <ForwardedOutCard key={f._id} f={f} />
               ))}
             </>
