@@ -118,7 +118,44 @@ export default function TourVariants() {
           ) : !shown.length ? (
             <Empty>{list.length ? "No variants match your search." : "No variants yet. Create one in the Create variant tab."}</Empty>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            {/* Mobile — ovvoru variant um thani card (table idikkaama) */}
+            <ul className="divide-y divide-gray-100 sm:hidden">
+              {shown.map((v) => (
+                <li key={v._id} className={`py-3.5 ${v.active ? "" : "text-gray-400"}`}>
+                  <div className="flex items-start gap-3">
+                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[14px] font-bold ${colorOf(v.name).chip}`}>{initials(v.name)}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words font-semibold text-gray-800">{v.name}</p>
+                      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-gray-500">
+                        {v.code ? <span className={`rounded-lg px-2 py-0.5 font-mono text-[12.5px] font-bold ${colorOf(v.name).chip}`}>{v.code}</span> : <span>Code set on first costing</span>}
+                        <span>{v.tripCount} trip{v.tripCount === 1 ? "" : "s"}</span>
+                        {v.lastTripDate && <span>Latest {fmtDay(v.lastTripDate)}</span>}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="shrink-0"
+                      onClick={() => update(v._id, { active: !v.active }, v.active ? `"${v.name}" is now inactive.` : `"${v.name}" is now active.`)}
+                      title={v.active ? "Click to make inactive" : "Click to make active"}
+                    >
+                      <Badge color={v.active ? "green" : "gray"}>{v.active ? "Active" : "Inactive"}</Badge>
+                    </button>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <Btn kind="light" className="min-w-0 px-2 py-2 text-[13px]" onClick={() => setEdit({ _id: v._id, name: v.name })}>
+                      <Pencil size={14} /> Rename
+                    </Btn>
+                    <span className="flex min-w-0" title={v.tripCount ? "This variant has costings. Make it inactive instead." : "Delete this variant"}>
+                      <Btn kind="ghostDanger" className="min-w-0 flex-1 px-2 py-2 text-[13px] disabled:cursor-not-allowed disabled:opacity-40" disabled={v.tripCount > 0} onClick={() => setDel(v)}>
+                        <Trash2 size={14} /> Delete
+                      </Btn>
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[640px] text-left text-[14px]">
                 <thead className="border-b border-gray-200 text-[12.5px] text-gray-500">
                   <tr>
@@ -169,6 +206,7 @@ export default function TourVariants() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </Card>
       )}

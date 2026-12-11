@@ -4684,11 +4684,11 @@ function TaskAnalyticsTab({ backendUrl, aToken, staffId = "", staffLabel = "", f
             <p className="text-xs text-gray-500">Click a row to see only that employee.</p>
           </div>
           {/* Mobile / tablet — ovvoru employee um thani card */}
-          <ul className="grid gap-2 bg-slate-50/70 p-3 xl:hidden">
+          <ul className="grid grid-cols-1 gap-2 bg-slate-50/70 p-3 xl:hidden">
             {byEmp.map((g) => {
               const p = taPct(g.c, g.a);
               return (
-                <li key={g.st._id}>
+                <li key={g.st._id} className="min-w-0">
                   <button type="button" onClick={() => onPickEmployee?.(g.st._id)} title="Show only this employee"
                     className="block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-left shadow-sm active:bg-slate-50">
                     <span className="flex items-center gap-3">
@@ -4697,14 +4697,14 @@ function TaskAnalyticsTab({ backendUrl, aToken, staffId = "", staffLabel = "", f
                         <span className="block truncate text-sm font-semibold capitalize text-slate-900">{String(g.st.fullName || "").toLowerCase()}</span>
                         <span className="block text-[11px] text-slate-500">{g.st.employeeId}</span>
                       </span>
-                      <span className="text-right">
+                      <span className="shrink-0 text-right">
                         <span className="block text-lg font-bold leading-none tabular-nums text-slate-900">{g.a}</span>
                         <span className="text-[11px] text-slate-500">assigned</span>
                       </span>
                     </span>
                     <span className="mt-3 flex items-center gap-2">
                       <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${p}% completed`}><span className="block h-full rounded-full bg-green-500" style={{ width: `${p}%` }} /></span>
-                      <span className="text-xs font-semibold tabular-nums text-slate-700">{p}% done</span>
+                      <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-700">{p}% done</span>
                     </span>
                     {g.late > 0 && <span className="mt-1 block text-[11px] font-medium text-rose-700">{g.late} completed late</span>}
                     <span className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -4831,7 +4831,7 @@ function TaskAnalyticsTab({ backendUrl, aToken, staffId = "", staffLabel = "", f
         {card && (
           <p className="border-b border-gray-100 bg-green-50/60 px-4 py-2 text-xs text-green-800">
             Filtered by card: <b>{(cType === "t" ? TA_TASK_CARDS : cType === "i" ? TA_IN_CARDS : TA_REQ_CARDS).find((c) => `${cType}:${c.key}` === card)?.label}
-            {cType === "r" && !ALL ? " (raised by them)" : ""}</b>{" "}
+              {cType === "r" && !ALL ? " (raised by them)" : ""}</b>{" "}
             <button type="button" className="ml-1 font-semibold underline" onClick={() => setCard("")}>Remove</button>
           </p>
         )}
@@ -4899,7 +4899,7 @@ function TaskAnalyticsTab({ backendUrl, aToken, staffId = "", staffLabel = "", f
                         <p className="text-sm font-semibold text-slate-900 lowercase first-letter:uppercase">{t.title}</p>
                         <TaStatus t={t} compact />
                       </div>
-                      <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                      <div className="mt-2 grid grid-cols-1 gap-y-3 text-xs">
                         <TaField label="Trip"><TaTrip t={t} /></TaField>
                         <TaField label="Remind on"><TaDates ds={t.remindDates} late={t.overdue} /></TaField>
                         {ALL && <TaField label="Employee"><TaPerson p={t.assignedTo} /></TaField>}
@@ -5188,14 +5188,18 @@ const EmployeePerformance = ({
       raisedBy: { label: "Raised by", fields: [{ key: "c_by", kind: "multi", label: "Raised by", search: true, options: opts(base, (t) => t.raisedBy), get: (t) => t.raisedBy }] },
       raisedTo: { label: "Raised to", fields: [{ key: "c_to", kind: "multi", label: "Raised to", search: true, options: opts(base, (t) => t.raisedTo), get: (t) => t.raisedTo }] },
       date: { label: "Raised on", fields: [{ key: "date", kind: "date", label: "Raised on", get: (t) => t.createdAt }] },
-      eta: { label: "ETA", fields: [
-        { key: "c_etaR", kind: "range", fromKey: "c_etaFrom", toKey: "c_etaTo", label: "ETA date" },
-        { key: "c_eta", kind: "multi", label: "ETA", options: fixed([["overdue", "Overdue"], ["today", "Today"], ["tomorrow", "Tomorrow"], ["week", "Within a week"], ["later", "More than a week"], ["none", "No ETA"]]), get: etaTags },
-      ] },
-      status: { label: "Status", fields: [
-        { key: "c_st", kind: "multi", label: "Status", options: TICKET_CARDS.filter((c) => c.key).map((c) => ({ value: c.key, label: c.label })), get: (t) => t.status },
-        { key: "c_prio", kind: "multi", label: "Priority", options: fixed([["low", "Low"], ["medium", "Medium"], ["high", "High"]]), get: (t) => prioOf(t) },
-      ] },
+      eta: {
+        label: "ETA", fields: [
+          { key: "c_etaR", kind: "range", fromKey: "c_etaFrom", toKey: "c_etaTo", label: "ETA date" },
+          { key: "c_eta", kind: "multi", label: "ETA", options: fixed([["overdue", "Overdue"], ["today", "Today"], ["tomorrow", "Tomorrow"], ["week", "Within a week"], ["later", "More than a week"], ["none", "No ETA"]]), get: etaTags },
+        ]
+      },
+      status: {
+        label: "Status", fields: [
+          { key: "c_st", kind: "multi", label: "Status", options: TICKET_CARDS.filter((c) => c.key).map((c) => ({ value: c.key, label: c.label })), get: (t) => t.status },
+          { key: "c_prio", kind: "multi", label: "Priority", options: fixed([["low", "Low"], ["medium", "Medium"], ["high", "High"]]), get: (t) => prioOf(t) },
+        ]
+      },
     }
       : tab === "bookings" ? {
         tnr: {
@@ -5473,7 +5477,7 @@ const EmployeePerformance = ({
           <div className="flex flex-wrap items-end gap-3">
             <div className="w-full sm:w-auto">
               <p className="mb-1.5 text-[11.5px] font-semibold text-[#7A8781]">Period</p>
-              <div className="grid grid-cols-4 gap-1 rounded-[10px] bg-[#F2F5F3] p-1" role="radiogroup" aria-label="Period">
+              <div className="grid grid-cols-2 gap-1 rounded-[10px] bg-[#F2F5F3] p-1 min-[420px]:grid-cols-4" role="radiogroup" aria-label="Period">
                 {PRESETS.map((p) => (
                   <button key={p.key} type="button" role="radio" aria-checked={preset === p.key} onClick={() => { setPreset(p.key); setRange(p.range()); }}
                     className={`whitespace-nowrap rounded-[7px] px-3 py-1.5 text-xs font-semibold transition ${preset === p.key ? "bg-white text-[#1F5A40] shadow-[0_1px_2px_rgba(14,59,44,.14)]" : "text-[#56635D] hover:text-[#1F5A40]"}`}>
@@ -5522,363 +5526,363 @@ const EmployeePerformance = ({
 
         {/* ── Right side ── */}
         <main className="min-w-0">
-      {!emp ? null : (
-        <>
-          {/* ── Statistics card ── */}
-          <section className="relative mb-5 overflow-hidden rounded-[20px] border border-[#DCEBE2] bg-[#F1F8F4] px-5 pt-5 text-[#16221D] sm:px-6">
-            <span className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border border-[#CFE6D8]" aria-hidden="true" />
-            <span className="pointer-events-none absolute -top-8 right-8 h-40 w-40 rounded-full border border-[#DCEEE3]" aria-hidden="true" />
-            <div className="relative flex flex-wrap items-center gap-4">
-              <span className={`grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full text-base font-bold ${ALL ? "bg-white text-[#2F6B4F] ring-1 ring-[#CFE6D8]" : "bg-white text-[#2F6B4F] ring-1 ring-[#CFE6D8]"}`} aria-hidden="true">
-                {ALL ? "All" : initials(me?.name)}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[19px] font-semibold capitalize tracking-tight">{ALL ? <span className="normal-case">All employees</span> : String(me?.name || "").toLowerCase()}</p>
-                <p className="mt-0.5 truncate text-[12.5px] text-[#5E7268]">{ALL ? "Pick an employee above to see only theirs" : [me?.employeeId, me?.role, me?.status && me.status !== "Active" ? me.status : ""].filter(Boolean).join(" · ")} · {periodText}</p>
-              </div>
-              {tabs.length > 1 && (
-                <div className="flex w-full gap-1 overflow-x-auto rounded-xl bg-[#E2EFE7] p-1 sm:w-auto" role="tablist">
-                  {tabs.map((k) => (
-                    <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-                      className={`flex-1 whitespace-nowrap rounded-[9px] px-3.5 py-1.5 text-[12.5px] font-semibold transition sm:flex-none ${tab === k ? "bg-white text-[#1F5A40] shadow-[0_1px_2px_rgba(31,90,64,.15)]" : "text-[#5E7268] hover:text-[#1F5A40]"}`}>
-                      {k === "tickets" ? "Tickets" : k === "bookings" ? "Tour bookings" : k === "tasks" ? "Tasks" : "FIT"}
+          {!emp ? null : (
+            <>
+              {/* ── Statistics card ── */}
+              <section className="relative mb-5 overflow-hidden rounded-[20px] border border-[#DCEBE2] bg-[#F1F8F4] px-5 pt-5 text-[#16221D] sm:px-6">
+                <span className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border border-[#CFE6D8]" aria-hidden="true" />
+                <span className="pointer-events-none absolute -top-8 right-8 h-40 w-40 rounded-full border border-[#DCEEE3]" aria-hidden="true" />
+                <div className="relative flex flex-wrap items-center gap-4">
+                  <span className={`grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full text-base font-bold ${ALL ? "bg-white text-[#2F6B4F] ring-1 ring-[#CFE6D8]" : "bg-white text-[#2F6B4F] ring-1 ring-[#CFE6D8]"}`} aria-hidden="true">
+                    {ALL ? "All" : initials(me?.name)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[19px] font-semibold capitalize tracking-tight">{ALL ? <span className="normal-case">All employees</span> : String(me?.name || "").toLowerCase()}</p>
+                    <p className="mt-0.5 truncate text-[12.5px] text-[#5E7268]">{ALL ? "Pick an employee above to see only theirs" : [me?.employeeId, me?.role, me?.status && me.status !== "Active" ? me.status : ""].filter(Boolean).join(" · ")} · {periodText}</p>
+                  </div>
+                  {tabs.length > 1 && (
+                    <div className="flex w-full gap-1 overflow-x-auto rounded-xl bg-[#E2EFE7] p-1 sm:w-auto" role="tablist">
+                      {tabs.map((k) => (
+                        <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+                          className={`flex-1 whitespace-nowrap rounded-[9px] px-3.5 py-1.5 text-[12.5px] font-semibold transition sm:flex-none ${tab === k ? "bg-white text-[#1F5A40] shadow-[0_1px_2px_rgba(31,90,64,.15)]" : "text-[#5E7268] hover:text-[#1F5A40]"}`}>
+                          {k === "tickets" ? "Tickets" : k === "bookings" ? "Tour bookings" : k === "tasks" ? "Tasks" : "FIT"}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {showStats ? (
+                  <div className="relative mt-5 grid grid-cols-2 border-t border-[#DCEBE2] sm:grid-cols-4 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
+                    {statCards.map((c, i) => {
+                      const on = card === c.key;
+                      const first = i === 0;
+                      return (
+                        <button key={c.label} type="button" onClick={() => setCard(c.key)} aria-pressed={on} title={c.label}
+                          className={`relative min-w-0 px-4 pb-4 pt-4 text-left transition hover:bg-white/60 ${first ? "col-span-2 sm:col-span-1 lg:pl-0" : "border-l border-[#DCEBE2]"} ${first ? "" : ""}`}>
+                          <span className="flex items-center gap-1.5 truncate text-xs text-[#5E7268]">
+                            {!first && <span className="h-[7px] w-[7px] shrink-0 rounded-full" style={{ background: statDot(c) }} aria-hidden="true" />}
+                            <span className="truncate">{first ? `Total ${tab === "tickets" ? "tickets" : tab === "fit" ? "enquiries" : "bookings"}` : c.label.replace(/\s*\(.*\)$/, "")}</span>
+                          </span>
+                          <span className="mt-1.5 block text-[28px] font-bold leading-tight tracking-tight tabular-nums text-[#16221D]">{statCount(c.key)}</span>
+                          {first && (
+                            <>
+                              <span className="mt-2 block h-1 overflow-hidden rounded-full bg-[#DCEBE2]"><span className="block h-full rounded-full bg-[#4FA77A]" style={{ width: `${donePct}%` }} /></span>
+                              <span className="mt-1.5 block text-[11.5px] text-[#5E7268]">{donePct}% {doneLabel}</span>
+                            </>
+                          )}
+                          {on && <span className={`absolute bottom-0 h-[3px] rounded-t bg-[#2F8F5B] ${first ? "left-4 right-4 lg:left-0" : "left-4 right-4"}`} aria-hidden="true" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : <div className="h-5" />}
+              </section>
+
+              {/* ── Views (ticket page / FIT page maadhiri) ── */}
+              {((!ALL && (tab === "tickets" || tab === "fit")) || (ALL && tab === "tickets")) && (
+                <div className="mb-3 flex flex-wrap gap-0.5 rounded-[10px] bg-[#E9EEEB] p-1 sm:inline-flex">
+                  {(tab === "tickets" ? (ALL ? ALL_TICKET_VIEWS : TICKET_VIEWS) : FIT_VIEWS).map((v) => (
+                    <button key={v.key} type="button" onClick={() => setView(v.key)}
+                      className={`whitespace-nowrap rounded-[7px] px-3 py-1.5 text-xs font-semibold transition ${view === v.key ? "bg-white text-[#1F5A40] shadow-[0_1px_2px_rgba(0,0,0,.08)]" : "text-[#66736D] hover:text-[#1F5A40]"}`}>
+                      {String(v.label).replace(/^[^A-Za-z]+/, "")}
                     </button>
                   ))}
                 </div>
               )}
-            </div>
-            {showStats ? (
-              <div className="relative mt-5 grid grid-cols-2 border-t border-[#DCEBE2] sm:grid-cols-4 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
-                {statCards.map((c, i) => {
-                  const on = card === c.key;
-                  const first = i === 0;
-                  return (
-                    <button key={c.label} type="button" onClick={() => setCard(c.key)} aria-pressed={on} title={c.label}
-                      className={`relative min-w-0 px-4 pb-4 pt-4 text-left transition hover:bg-white/60 ${first ? "col-span-2 sm:col-span-1 lg:pl-0" : "border-l border-[#DCEBE2]"} ${first ? "" : ""}`}>
-                      <span className="flex items-center gap-1.5 truncate text-xs text-[#5E7268]">
-                        {!first && <span className="h-[7px] w-[7px] shrink-0 rounded-full" style={{ background: statDot(c) }} aria-hidden="true" />}
-                        <span className="truncate">{first ? `Total ${tab === "tickets" ? "tickets" : tab === "fit" ? "enquiries" : "bookings"}` : c.label.replace(/\s*\(.*\)$/, "")}</span>
-                      </span>
-                      <span className="mt-1.5 block text-[28px] font-bold leading-tight tracking-tight tabular-nums text-[#16221D]">{statCount(c.key)}</span>
-                      {first && (
-                        <>
-                          <span className="mt-2 block h-1 overflow-hidden rounded-full bg-[#DCEBE2]"><span className="block h-full rounded-full bg-[#4FA77A]" style={{ width: `${donePct}%` }} /></span>
-                          <span className="mt-1.5 block text-[11.5px] text-[#5E7268]">{donePct}% {doneLabel}</span>
-                        </>
-                      )}
-                      {on && <span className={`absolute bottom-0 h-[3px] rounded-t bg-[#2F8F5B] ${first ? "left-4 right-4 lg:left-0" : "left-4 right-4"}`} aria-hidden="true" />}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : <div className="h-5" />}
-          </section>
-
-          {/* ── Views (ticket page / FIT page maadhiri) ── */}
-          {((!ALL && (tab === "tickets" || tab === "fit")) || (ALL && tab === "tickets")) && (
-            <div className="mb-3 flex flex-wrap gap-0.5 rounded-[10px] bg-[#E9EEEB] p-1 sm:inline-flex">
-              {(tab === "tickets" ? (ALL ? ALL_TICKET_VIEWS : TICKET_VIEWS) : FIT_VIEWS).map((v) => (
-                <button key={v.key} type="button" onClick={() => setView(v.key)}
-                  className={`whitespace-nowrap rounded-[7px] px-3 py-1.5 text-xs font-semibold transition ${view === v.key ? "bg-white text-[#1F5A40] shadow-[0_1px_2px_rgba(0,0,0,.08)]" : "text-[#66736D] hover:text-[#1F5A40]"}`}>
-                  {String(v.label).replace(/^[^A-Za-z]+/, "")}
-                </button>
-              ))}
-            </div>
-          )}
-          {!ALL && tab === "fit" && (
-            <p className="-mt-1 mb-3 text-xs text-[#66736D]">{FIT_VIEWS.find((v) => v.key === view)?.hint}</p>
-          )}
-
-          {/* ── Edit history (oru employee) ── */}
-          {tab === "tasks" ? (
-            <TaskAnalyticsTab
-              backendUrl={backendUrl}
-              aToken={aToken}
-              staffId={ALL ? "" : me?.staffId || ""}
-              staffLabel={me?.name || ""}
-              from={from}
-              to={to}
-              refreshKey={refreshKey}
-              onPickEmployee={(sid) => {
-                const e = employees.find((x) => String(x.staffId) === String(sid));
-                if (e) setEmp(e.key);
-                else toast.info("This employee is not in the list above.");
-              }}
-            />
-          ) : tab === "tickets" && view === "Edits" ? (
-            <EditHistoryPanel backendUrl={backendUrl} aToken={aToken} staffId={ALL ? "" : me?.staffId} all={ALL} from={from} to={to} refreshKey={refreshKey} />
-          ) : loading || !list ? (
-            <p className="py-10 text-center text-sm text-gray-500">Loading…</p>
-          ) : (
-            <>
-              {tab === "bookings" && (
-                <>
-                  <div className="mb-4 grid grid-cols-2 divide-x divide-y divide-slate-100 overflow-hidden rounded-2xl border border-[#E4EAE6] bg-white lg:grid-cols-5 lg:divide-y-0">
-                    <Money label="Advance received" value={sum(CB, (b) => (countsMoney(b) && b.advance?.paid ? b.advance.amount : 0))} sub={`${CB.filter((b) => countsMoney(b) && b.advance?.paid).length} bookings · Active + Completed`} tone="text-green-700" />
-                    <Money label="Balance received" value={sum(CB, (b) => (countsMoney(b) && b.balance?.paid ? b.balance.amount : 0))} sub={`${CB.filter((b) => countsMoney(b) && b.balance?.paid).length} paid · ${CB.filter((b) => countsMoney(b) && !b.balance?.paid && !b.balance?.adjusted).length} pending`} tone="text-green-700" />
-                    <Money label="GV cancellation" value={sum(CB, (b) => b.gvCancellation)} />
-                    <Money label="IRCTC cancellation" value={sum(CB, (b) => b.irctcCancellation)} />
-                    <Money label="Refund" value={sum(CB, (b) => b.refund)} />
-                  </div>
-                </>
+              {!ALL && tab === "fit" && (
+                <p className="-mt-1 mb-3 text-xs text-[#66736D]">{FIT_VIEWS.find((v) => v.key === view)?.hint}</p>
               )}
-              {tab === "fit" && (
+
+              {/* ── Edit history (oru employee) ── */}
+              {tab === "tasks" ? (
+                <TaskAnalyticsTab
+                  backendUrl={backendUrl}
+                  aToken={aToken}
+                  staffId={ALL ? "" : me?.staffId || ""}
+                  staffLabel={me?.name || ""}
+                  from={from}
+                  to={to}
+                  refreshKey={refreshKey}
+                  onPickEmployee={(sid) => {
+                    const e = employees.find((x) => String(x.staffId) === String(sid));
+                    if (e) setEmp(e.key);
+                    else toast.info("This employee is not in the list above.");
+                  }}
+                />
+              ) : tab === "tickets" && view === "Edits" ? (
+                <EditHistoryPanel backendUrl={backendUrl} aToken={aToken} staffId={ALL ? "" : me?.staffId} all={ALL} from={from} to={to} refreshKey={refreshKey} />
+              ) : loading || !list ? (
+                <p className="py-10 text-center text-sm text-gray-500">Loading…</p>
+              ) : (
                 <>
-                  <div className="mb-4 grid grid-cols-2 divide-x divide-y divide-slate-100 overflow-hidden rounded-2xl border border-[#E4EAE6] bg-white lg:grid-cols-4 lg:divide-y-0">
-                    <Money label="Sales value (accepted)" value={sum(CB.filter((e) => ["Accepted", "Closed"].includes(e.stage)), (e) => e.salesValue)} tone="text-green-700" />
-                    <Money label="Cancellation charge" value={sum(CB, (e) => e.cancellationCharge)} sub={`${CB.filter((e) => e.cancellationCharge > 0).length} enquiries`} tone="text-rose-700" />
-                    {CB.some((e) => "gvVinoth" in e) && (
+                  {tab === "bookings" && (
+                    <>
+                      <div className="mb-4 grid grid-cols-2 divide-x divide-y divide-slate-100 overflow-hidden rounded-2xl border border-[#E4EAE6] bg-white lg:grid-cols-5 lg:divide-y-0">
+                        <Money label="Advance received" value={sum(CB, (b) => (countsMoney(b) && b.advance?.paid ? b.advance.amount : 0))} sub={`${CB.filter((b) => countsMoney(b) && b.advance?.paid).length} bookings · Active + Completed`} tone="text-green-700" />
+                        <Money label="Balance received" value={sum(CB, (b) => (countsMoney(b) && b.balance?.paid ? b.balance.amount : 0))} sub={`${CB.filter((b) => countsMoney(b) && b.balance?.paid).length} paid · ${CB.filter((b) => countsMoney(b) && !b.balance?.paid && !b.balance?.adjusted).length} pending`} tone="text-green-700" />
+                        <Money label="GV cancellation" value={sum(CB, (b) => b.gvCancellation)} />
+                        <Money label="IRCTC cancellation" value={sum(CB, (b) => b.irctcCancellation)} />
+                        <Money label="Refund" value={sum(CB, (b) => b.refund)} />
+                      </div>
+                    </>
+                  )}
+                  {tab === "fit" && (
+                    <>
+                      <div className="mb-4 grid grid-cols-2 divide-x divide-y divide-slate-100 overflow-hidden rounded-2xl border border-[#E4EAE6] bg-white lg:grid-cols-4 lg:divide-y-0">
+                        <Money label="Sales value (accepted)" value={sum(CB.filter((e) => ["Accepted", "Closed"].includes(e.stage)), (e) => e.salesValue)} tone="text-green-700" />
+                        <Money label="Cancellation charge" value={sum(CB, (e) => e.cancellationCharge)} sub={`${CB.filter((e) => e.cancellationCharge > 0).length} enquiries`} tone="text-rose-700" />
+                        {CB.some((e) => "gvVinoth" in e) && (
+                          <>
+                            <Money label="GV share" value={sum(CB, (e) => e.gvVinoth)} sub={`${CB.filter((e) => e.gvVinoth > 0).length} enquiries`} tone="text-indigo-700" />
+                            <Money label="GV savings" value={sum(CB, (e) => e.gvGiridhar)} sub={`${CB.filter((e) => e.gvGiridhar > 0).length} enquiries`} tone="text-indigo-700" />
+                          </>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {/* ── List ── */}
+                  <div className="overflow-hidden rounded-[18px] border border-[#E4EAE6] bg-white">
+                    <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+                      <p className="mr-1 whitespace-nowrap text-[15px] font-semibold text-[#16221D]">{tab === "tickets" ? "Tickets" : tab === "bookings" ? "Tour bookings" : "FIT enquiries"}</p>
+                      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tab === "tickets" ? "Search ticket no, subject, TNR, description" : tab === "bookings" ? "Search TNR, tour, customer" : "Search FIT code, name, place"} className={`w-full min-w-0 basis-full sm:basis-0 sm:flex-1 sm:min-w-[14rem] ${inputCls}`} />
+                      {(card || q || anyCol) && <button type="button" onClick={() => { setCard(""); setQ(""); setCf({}); }} className="text-xs font-semibold text-red-600 hover:underline">Clear all</button>}
+                      <span className="text-xs text-gray-500">Showing {rows.length}</span>
+                      <button
+                        type="button"
+                        onClick={downloadPdf}
+                        disabled={!rows.length}
+                        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#DCE3DF] bg-white px-3.5 text-[12.5px] font-semibold text-[#33413A] hover:border-[#1F5A40] hover:text-[#1F5A40] disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                        Download PDF
+                      </button>
+                    </div>
+                    {rows.length === 0 ? (
+                      <p className="px-4 py-10 text-center text-sm text-gray-500">Nothing here.</p>
+                    ) : tab === "tickets" ? (
                       <>
-                        <Money label="GV share" value={sum(CB, (e) => e.gvVinoth)} sub={`${CB.filter((e) => e.gvVinoth > 0).length} enquiries`} tone="text-indigo-700" />
-                        <Money label="GV savings" value={sum(CB, (e) => e.gvGiridhar)} sub={`${CB.filter((e) => e.gvGiridhar > 0).length} enquiries`} tone="text-indigo-700" />
+                        {mobileFilters()}
+                        {/* Mobile / tablet — cards */}
+                        <ul className="grid items-start gap-2 bg-slate-50/70 p-3 xl:hidden">
+                          {rows.map((t) => {
+                            const open = openId === t._id;
+                            return (
+                              <li key={t._id} onClick={() => toggleCard(t._id)} aria-expanded={open} className={cardCls(open)}>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs font-medium tabular-nums tracking-wide text-slate-500">{t.ticketNo || "—"}</span>
+                                  <span className="flex flex-wrap items-center justify-end gap-1.5"><Pill s={t.status} /><PrioBadge t={t} /><Chevron open={open} /></span>
+                                </div>
+                                <p className={`mt-1.5 font-semibold text-gray-900 ${open ? "" : "truncate"}`}>{t.subject}</p>
+                                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-gray-600">
+                                  <span><span className="text-gray-500">Raised </span>{fmtDate(t.createdAt)}</span>
+                                  <EtaInline t={t} />
+                                </div>
+                                {open && (
+                                  <div className="mt-2.5 space-y-1.5 rounded-xl bg-gray-50 p-3 text-xs">
+                                    <p><span className="text-gray-500">Type </span><b>{t.queryType || "—"}</b>{t.tnr ? <> · <span className="text-gray-500">TNR </span><b>{t.tnr}</b></> : null}</p>
+                                    <p><span className="text-gray-500">Raised by </span><b>{t.raisedBy || "—"}</b></p>
+                                    <p><span className="text-gray-500">Raised to </span><b>{t.raisedTo || "—"}</b></p>
+                                    <div>
+                                      <p className="text-gray-500">Description</p>
+                                      <p className="mt-0.5 whitespace-pre-line break-words text-gray-800">{t.description?.trim() || "No description"}</p>
+                                    </div>
+                                  </div>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        {/* Desktop mattum — table */}
+                        <div className="hidden xl:block">
+                          <table className="fr w-full table-fixed text-left text-sm">
+                            <thead className="text-[11.5px] font-semibold text-slate-500"><tr>
+                              {head("date", "w-[84px]")}{head("ticketNo", "w-28")}{head("ticket")}{head("raisedBy", "w-[16%]")}
+                              {head("raisedTo", "w-[12%]")}{head("eta", "w-32")}{head("status", "w-32")}
+                            </tr></thead>
+                            <tbody>
+                              {rows.map((t) => (
+                                <tr key={t._id}>
+                                  <td><DateTile d={t.createdAt} /></td>
+                                  <td className="px-3 py-3.5"><span className="text-xs font-medium tabular-nums tracking-wide text-slate-500">{t.ticketNo || "—"}</span></td>
+                                  <td className="px-4"><p className="truncate text-[13.5px] font-semibold text-slate-900">{t.subject}</p><p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-slate-500"><span className="truncate">{t.queryType}{t.tnr ? ` · TNR ${t.tnr}` : ""}</span><span className="text-slate-300">·</span><PrioBadge t={t} /></p>{t.description?.trim() && <p className="mt-1 line-clamp-2 whitespace-pre-line break-words text-xs text-gray-700" title={t.description.trim()}>{t.description.trim()}</p>}</td>
+                                  <td className="px-3" title={t.raisedBy}>{t.raisedBy ? <span className="flex min-w-0 items-center gap-2"><span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-bold ${avTone(t.raisedBy)}`} aria-hidden="true">{initials(t.raisedBy)}</span><span className="truncate text-[13px] text-slate-800">{t.raisedBy}</span></span> : "—"}</td>
+                                  <td className="truncate px-3 text-[13px]" title={t.raisedTo}>{t.raisedTo || "—"}</td>
+                                  <td className="px-3"><EtaCell t={t} /></td>
+                                  <td className="px-3"><Pill s={t.status} /></td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </>
+                    ) : tab === "bookings" ? (
+                      <>
+                        {mobileFilters("lg")}
+                        {/* Mobile / tablet — cards */}
+                        <ul className="grid items-start gap-2 bg-slate-50/70 p-3 xl:hidden">
+                          {rows.map((b, i) => {
+                            const id = `${b.tnr}-${i}`;
+                            const open = openId === id;
+                            return (
+                              <li key={id} onClick={() => toggleCard(id)} aria-expanded={open} className={cardCls(open)}>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs font-medium tabular-nums tracking-wide text-slate-500">{b.tnr || "—"}</span>
+                                  <span className="flex items-center gap-1.5">{b.requestedTr > 0 && <span className="text-[11px] font-semibold text-orange-700">{b.requestedTr} cancel request</span>}<Pill s={b.state} /><Chevron open={open} /></span>
+                                </div>
+                                <p className={`mt-1 font-semibold text-gray-900 ${open ? "" : "truncate"}`}>{b.tour}</p>
+                                <p className="text-xs text-gray-500">{b.customer || "—"} · {paxOf(b).a} pax{paxExtra(paxOf(b)) ? ` (${paxExtra(paxOf(b))})` : ""} · {fmtDate(b.bookingDate)}{ALL ? ` · ${nameOf(b.empKey)}` : ""}</p>
+                                {open && (
+                                  <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl bg-gray-50 p-2.5 text-xs sm:grid-cols-3">
+                                    <MoneyLine label="Advance" v={b.advance} />
+                                    <MoneyLine label="Balance" v={b.balance} />
+                                    <Kv label="GV cancel" v={b.gvCancellation} />
+                                    <Kv label="IRCTC cancel" v={b.irctcCancellation} />
+                                    <Kv label="Refund" v={b.refund} />
+                                  </div>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        {/* Desktop — compact table (Advance + Balance oru column; GV / IRCTC / Refund oru column) */}
+                        <div className="hidden xl:block">
+                          <table className="fr w-full table-fixed text-left text-sm">
+                            <thead className="text-[11.5px] font-semibold text-slate-500"><tr>
+                              {head("tnr", "w-40")}
+                              {head("tour")}
+                              {ALL && head("by", "w-[14%]")}
+                              {head("pax", "w-24")}
+                              {head("pay", "w-[20%]")}
+                              {head("canc", "w-[15%]")}
+                              {head("status", "w-36")}
+                            </tr></thead>
+                            <tbody>
+                              {rows.map((b, i) => (
+                                <tr key={`${b.tnr}-${i}`}>
+                                  <td className="px-3"><span className="flex items-center gap-2.5"><DateTile d={b.bookingDate} /><span className="text-xs font-medium tabular-nums tracking-wide text-slate-500">{b.tnr || "—"}</span></span></td>
+                                  <td className="px-3 py-2.5"><p className="truncate font-semibold text-gray-900" title={b.tour}>{b.tour}</p><p className="truncate text-xs text-gray-500" title={b.customer}>{b.customer || "—"}</p></td>
+                                  {ALL && <td className="truncate px-3 py-2.5 text-xs font-semibold" title={nameOf(b.empKey)}>{nameOf(b.empKey)}</td>}
+                                  <td className="px-3 py-2.5"><p className="font-semibold">{paxOf(b).a}</p>{paxOf(b).c > 0 && <p className="text-[11px] text-amber-700">{paxOf(b).c} cancelled</p>}{paxOf(b).r > 0 && <p className="text-[11px] text-red-600">{paxOf(b).r} rejected</p>}</td>
+                                  <td className="px-3 py-2.5 text-xs"><MoneyLine label="Adv" v={b.advance} /><MoneyLine label="Bal" v={b.balance} /></td>
+                                  <td className="px-3 py-2.5 text-xs">
+                                    {b.gvCancellation || b.irctcCancellation || b.refund ? (
+                                      <><Kv label="GV" v={b.gvCancellation} /><Kv label="IRCTC" v={b.irctcCancellation} /><Kv label="Refund" v={b.refund} /></>
+                                    ) : <span className="text-gray-400">—</span>}
+                                  </td>
+                                  <td className="px-3"><Pill s={b.state} />{b.requestedTr > 0 && <p className="mt-1 text-[11px] font-semibold text-orange-700">{b.requestedTr} cancel request</p>}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                        {/* Total — ellaa screen ku um */}
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-1 border-t-2 border-gray-200 bg-gray-50 px-4 py-3 text-xs sm:grid-cols-3 lg:grid-cols-6">
+                          <p className="col-span-2 text-sm font-bold sm:col-span-3 lg:col-span-1">Total · {rows.length} bookings<span className="block text-xs font-semibold text-gray-600">{sum(rows, (b) => paxOf(b).a)} active pax · {sum(rows, (b) => paxOf(b).c)} cancelled · {sum(rows, (b) => paxOf(b).r)} rejected</span></p>
+                          <Kv label="Advance paid" v={sum(rows, (b) => (countsMoney(b) && b.advance?.paid ? b.advance.amount : 0))} bold />
+                          <Kv label="Balance paid" v={sum(rows, (b) => (countsMoney(b) && b.balance?.paid ? b.balance.amount : 0))} bold />
+                          <Kv label="GV cancel" v={sum(rows, (b) => b.gvCancellation)} bold />
+                          <Kv label="IRCTC cancel" v={sum(rows, (b) => b.irctcCancellation)} bold />
+                          <Kv label="Refund" v={sum(rows, (b) => b.refund)} bold />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        {mobileFilters("lg")}
+                        {/* Mobile / tablet — cards */}
+                        <ul className="grid items-start gap-2 bg-slate-50/70 p-3 xl:hidden">
+                          {rows.map((e) => {
+                            const open = openId === e._id;
+                            return (
+                              <li key={e._id} onClick={() => toggleCard(e._id)} aria-expanded={open} className={cardCls(open)}>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs font-medium tabular-nums tracking-wide text-slate-500">{e.fitCode || "—"}</span>
+                                  <span className="flex items-center gap-1.5"><StagePill s={e.stage} /><Chevron open={open} /></span>
+                                </div>
+                                <p className="mt-1.5 truncate font-semibold text-gray-900">{e.name}</p>
+                                <p className="truncate text-xs text-gray-600"><b className="font-semibold text-slate-800">{e.destination || "—"}</b>{duration(e) ? ` · ${duration(e)}` : ""} · {e.travelDate ? fmtDate(e.travelDate) : "No date"}</p>
+                                {open && (
+                                  <>
+                                    {e.mobile && <p className="mt-1.5 text-xs text-gray-500">📞 {e.mobile}</p>}
+                                    <p className="mt-1 text-xs text-gray-600">Raised by <b className="text-gray-900">{raiserName(e)}</b></p>
+                                    <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl bg-gray-50 p-2.5 text-xs sm:grid-cols-3">
+                                      <p><span className="text-gray-500">Enquired </span>{fmtDate(e.createdAt)}</p>
+                                      {e.pickupDate && <p><span className="text-gray-500">Pickup </span><b className="text-red-600">{fmtDate(e.pickupDate)}</b></p>}
+                                      {e.salesValue > 0 && <p><span className="text-gray-500">Sales </span><b className="text-green-700">{inr(e.salesValue)}</b></p>}
+                                      {e.cancellationCharge > 0 && <p><span className="text-gray-500">Cancellation </span><b className="text-rose-700">{inr(e.cancellationCharge)}</b></p>}
+                                      {e.pax > 0 && <p><span className="text-gray-500">Pax </span>{e.pax}</p>}
+                                    </div>
+                                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                                      <ZoneChips zones={e.zones} />
+                                      {!ALL && view === "fwdBy" && <span>Forwarded to <b>{fwdNames(e.fwdOut)}</b></span>}
+                                      {!ALL && view === "fwdTo" && <span>Forwarded by <b>{fwdNames(e.fwdIn)}</b></span>}
+                                      {fitExtra.length > 0 && <span>Currently handled by <b>{ownerName(e)}</b></span>}
+                                      {e.lastBy && <span className="text-gray-500">{ACTION_LABEL[e.lastBy.action] || "Updated"} by <b className="text-gray-800">{e.lastBy.key ? nameOf(e.lastBy.key) : e.lastBy.name || "—"}</b></span>}
+                                    </div>
+                                  </>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        {/* Desktop mattum — table */}
+                        <div className="hidden xl:block">
+                          <table className="fr w-full table-fixed text-left text-sm">
+                            <thead className="text-[11.5px] font-semibold text-slate-500"><tr>
+                              {head("code", "w-[17%]")}{head("name", "w-[16%]")}{head("trip")}
+                              {visibleCols.filter((id) => ["fto", "fby", "with"].includes(id)).map((id) => head(id, "w-[13%]"))}
+                              {head("value", "w-[11%]")}{head("stage", "w-[16%]")}
+                            </tr></thead>
+                            <tbody>
+                              {rows.map((e) => (
+                                <tr key={e._id}>
+                                  <td className="px-3 py-3">
+                                    <span className="flex items-center gap-2.5"><DateTile d={e.createdAt} /><span className="min-w-0"><span className="block text-xs font-medium tabular-nums tracking-wide text-slate-500">{e.fitCode || "—"}</span>
+                                      <span className="block truncate text-[11px] text-gray-500" title={raiserName(e)}>by <b className="text-gray-700">{raiserName(e)}</b></span></span></span>
+                                  </td>
+                                  <td className="px-3 py-3">
+                                    <p className="truncate font-semibold text-gray-900" title={e.name}>{e.name || "—"}</p>
+                                    <p className="truncate text-xs text-gray-500">{[e.mobile, e.pax ? `${e.pax} pax` : ""].filter(Boolean).join(" · ")}</p>
+                                  </td>
+                                  <td className="px-3 py-3">
+                                    <p className="truncate"><b className="font-semibold text-slate-800">{e.destination || "—"}</b><span className="text-xs text-gray-500">{duration(e) ? ` · ${duration(e)}` : ""}</span></p>
+                                    <p className="truncate text-xs text-gray-600">{e.travelDate ? fmtDate(e.travelDate) : "No date"}{e.pickupDate && <span className="font-semibold text-red-600"> · {fmtDate(e.pickupDate)}</span>}</p>
+                                    {e.zones?.length > 0 && <div className="mt-1"><ZoneChips zones={e.zones} /></div>}
+                                  </td>
+                                  {!ALL && view === "fwdBy" && <td className="truncate px-3 py-3 text-xs font-semibold">{fwdNames(e.fwdOut)}</td>}
+                                  {!ALL && view === "fwdTo" && <td className="truncate px-3 py-3 text-xs font-semibold">{fwdNames(e.fwdIn)}</td>}
+                                  {fitExtra.length > 0 && <td className={`truncate px-3 py-3 text-xs font-semibold ${e.ownerKey ? "text-gray-900" : "text-gray-400"}`} title={ownerName(e)}>{ownerName(e)}</td>}
+                                  <td className="px-3 py-3 text-xs">
+                                    {e.salesValue || e.cancellationCharge ? (
+                                      <>
+                                        {e.salesValue > 0 && <p className="font-semibold text-green-700">{inr(e.salesValue)}</p>}
+                                        {e.cancellationCharge > 0 && <p className="font-semibold text-rose-700">−{inr(e.cancellationCharge)} <span className="font-normal text-gray-500">cancel</span></p>}
+                                      </>
+                                    ) : <span className="text-gray-400">—</span>}
+                                  </td>
+                                  <td className="px-3">
+                                    <StagePill s={e.stage} />
+                                    {e.lastBy && (
+                                      <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-gray-500" title={`${ACTION_LABEL[e.lastBy.action] || "Updated"} by ${e.lastBy.key ? nameOf(e.lastBy.key) : e.lastBy.name || "—"}`}>
+                                        {ACTION_LABEL[e.lastBy.action] || "Updated"} by <b className="text-gray-700">{e.lastBy.key ? nameOf(e.lastBy.key) : e.lastBy.name || "—"}</b> · {fmtDate(e.lastBy.at)}
+                                      </p>
+                                    )}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                        <div className="flex flex-wrap justify-between gap-2 border-t-2 border-gray-200 bg-gray-50 px-4 py-3 text-sm font-bold">
+                          <span>Total · {rows.length} enquiries</span><span className="flex flex-wrap gap-x-4"><span className="text-green-700">Sales value {inr(sum(rows.filter(isSale), (e) => e.salesValue))}</span><span className="text-rose-700">Cancellation {inr(sum(rows, (e) => e.cancellationCharge))}</span></span>
+                        </div>
                       </>
                     )}
                   </div>
                 </>
               )}
-
-              {/* ── List ── */}
-              <div className="overflow-hidden rounded-[18px] border border-[#E4EAE6] bg-white">
-                <div className="flex flex-wrap items-center gap-3 px-5 py-4">
-                  <p className="mr-1 whitespace-nowrap text-[15px] font-semibold text-[#16221D]">{tab === "tickets" ? "Tickets" : tab === "bookings" ? "Tour bookings" : "FIT enquiries"}</p>
-                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tab === "tickets" ? "Search ticket no, subject, TNR, description" : tab === "bookings" ? "Search TNR, tour, customer" : "Search FIT code, name, place"} className={`w-full min-w-0 basis-full sm:basis-0 sm:flex-1 sm:min-w-[14rem] ${inputCls}`} />
-                  {(card || q || anyCol) && <button type="button" onClick={() => { setCard(""); setQ(""); setCf({}); }} className="text-xs font-semibold text-red-600 hover:underline">Clear all</button>}
-                  <span className="text-xs text-gray-500">Showing {rows.length}</span>
-                  <button
-                    type="button"
-                    onClick={downloadPdf}
-                    disabled={!rows.length}
-                    className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#DCE3DF] bg-white px-3.5 text-[12.5px] font-semibold text-[#33413A] hover:border-[#1F5A40] hover:text-[#1F5A40] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
-                    Download PDF
-                  </button>
-                </div>
-                {rows.length === 0 ? (
-                  <p className="px-4 py-10 text-center text-sm text-gray-500">Nothing here.</p>
-                ) : tab === "tickets" ? (
-                  <>
-                    {mobileFilters()}
-                    {/* Mobile / tablet — cards */}
-                    <ul className="grid items-start gap-2 bg-slate-50/70 p-3 xl:hidden">
-                      {rows.map((t) => {
-                        const open = openId === t._id;
-                        return (
-                          <li key={t._id} onClick={() => toggleCard(t._id)} aria-expanded={open} className={cardCls(open)}>
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-medium tabular-nums tracking-wide text-slate-500">{t.ticketNo || "—"}</span>
-                              <span className="flex flex-wrap items-center justify-end gap-1.5"><Pill s={t.status} /><PrioBadge t={t} /><Chevron open={open} /></span>
-                            </div>
-                            <p className={`mt-1.5 font-semibold text-gray-900 ${open ? "" : "truncate"}`}>{t.subject}</p>
-                            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-gray-600">
-                              <span><span className="text-gray-500">Raised </span>{fmtDate(t.createdAt)}</span>
-                              <EtaInline t={t} />
-                            </div>
-                            {open && (
-                              <div className="mt-2.5 space-y-1.5 rounded-xl bg-gray-50 p-3 text-xs">
-                                <p><span className="text-gray-500">Type </span><b>{t.queryType || "—"}</b>{t.tnr ? <> · <span className="text-gray-500">TNR </span><b>{t.tnr}</b></> : null}</p>
-                                <p><span className="text-gray-500">Raised by </span><b>{t.raisedBy || "—"}</b></p>
-                                <p><span className="text-gray-500">Raised to </span><b>{t.raisedTo || "—"}</b></p>
-                                <div>
-                                  <p className="text-gray-500">Description</p>
-                                  <p className="mt-0.5 whitespace-pre-line break-words text-gray-800">{t.description?.trim() || "No description"}</p>
-                                </div>
-                              </div>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {/* Desktop mattum — table */}
-                    <div className="hidden xl:block">
-                      <table className="fr w-full table-fixed text-left text-sm">
-                        <thead className="text-[11.5px] font-semibold text-slate-500"><tr>
-                          {head("date", "w-[84px]")}{head("ticketNo", "w-28")}{head("ticket")}{head("raisedBy", "w-[16%]")}
-                          {head("raisedTo", "w-[12%]")}{head("eta", "w-32")}{head("status", "w-32")}
-                        </tr></thead>
-                        <tbody>
-                          {rows.map((t) => (
-                            <tr key={t._id}>
-                              <td><DateTile d={t.createdAt} /></td>
-                              <td className="px-3 py-3.5"><span className="text-xs font-medium tabular-nums tracking-wide text-slate-500">{t.ticketNo || "—"}</span></td>
-                              <td className="px-4"><p className="truncate text-[13.5px] font-semibold text-slate-900">{t.subject}</p><p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-slate-500"><span className="truncate">{t.queryType}{t.tnr ? ` · TNR ${t.tnr}` : ""}</span><span className="text-slate-300">·</span><PrioBadge t={t} /></p>{t.description?.trim() && <p className="mt-1 line-clamp-2 whitespace-pre-line break-words text-xs text-gray-700" title={t.description.trim()}>{t.description.trim()}</p>}</td>
-                              <td className="px-3" title={t.raisedBy}>{t.raisedBy ? <span className="flex min-w-0 items-center gap-2"><span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-bold ${avTone(t.raisedBy)}`} aria-hidden="true">{initials(t.raisedBy)}</span><span className="truncate text-[13px] text-slate-800">{t.raisedBy}</span></span> : "—"}</td>
-                              <td className="truncate px-3 text-[13px]" title={t.raisedTo}>{t.raisedTo || "—"}</td>
-                              <td className="px-3"><EtaCell t={t} /></td>
-                              <td className="px-3"><Pill s={t.status} /></td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </>
-                ) : tab === "bookings" ? (
-                  <>
-                    {mobileFilters("lg")}
-                    {/* Mobile / tablet — cards */}
-                    <ul className="grid items-start gap-2 bg-slate-50/70 p-3 xl:hidden">
-                      {rows.map((b, i) => {
-                        const id = `${b.tnr}-${i}`;
-                        const open = openId === id;
-                        return (
-                          <li key={id} onClick={() => toggleCard(id)} aria-expanded={open} className={cardCls(open)}>
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-medium tabular-nums tracking-wide text-slate-500">{b.tnr || "—"}</span>
-                              <span className="flex items-center gap-1.5">{b.requestedTr > 0 && <span className="text-[11px] font-semibold text-orange-700">{b.requestedTr} cancel request</span>}<Pill s={b.state} /><Chevron open={open} /></span>
-                            </div>
-                            <p className={`mt-1 font-semibold text-gray-900 ${open ? "" : "truncate"}`}>{b.tour}</p>
-                            <p className="text-xs text-gray-500">{b.customer || "—"} · {paxOf(b).a} pax{paxExtra(paxOf(b)) ? ` (${paxExtra(paxOf(b))})` : ""} · {fmtDate(b.bookingDate)}{ALL ? ` · ${nameOf(b.empKey)}` : ""}</p>
-                            {open && (
-                              <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl bg-gray-50 p-2.5 text-xs sm:grid-cols-3">
-                                <MoneyLine label="Advance" v={b.advance} />
-                                <MoneyLine label="Balance" v={b.balance} />
-                                <Kv label="GV cancel" v={b.gvCancellation} />
-                                <Kv label="IRCTC cancel" v={b.irctcCancellation} />
-                                <Kv label="Refund" v={b.refund} />
-                              </div>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {/* Desktop — compact table (Advance + Balance oru column; GV / IRCTC / Refund oru column) */}
-                    <div className="hidden xl:block">
-                      <table className="fr w-full table-fixed text-left text-sm">
-                        <thead className="text-[11.5px] font-semibold text-slate-500"><tr>
-                          {head("tnr", "w-40")}
-                          {head("tour")}
-                          {ALL && head("by", "w-[14%]")}
-                          {head("pax", "w-24")}
-                          {head("pay", "w-[20%]")}
-                          {head("canc", "w-[15%]")}
-                          {head("status", "w-36")}
-                        </tr></thead>
-                        <tbody>
-                          {rows.map((b, i) => (
-                            <tr key={`${b.tnr}-${i}`}>
-                              <td className="px-3"><span className="flex items-center gap-2.5"><DateTile d={b.bookingDate} /><span className="text-xs font-medium tabular-nums tracking-wide text-slate-500">{b.tnr || "—"}</span></span></td>
-                              <td className="px-3 py-2.5"><p className="truncate font-semibold text-gray-900" title={b.tour}>{b.tour}</p><p className="truncate text-xs text-gray-500" title={b.customer}>{b.customer || "—"}</p></td>
-                              {ALL && <td className="truncate px-3 py-2.5 text-xs font-semibold" title={nameOf(b.empKey)}>{nameOf(b.empKey)}</td>}
-                              <td className="px-3 py-2.5"><p className="font-semibold">{paxOf(b).a}</p>{paxOf(b).c > 0 && <p className="text-[11px] text-amber-700">{paxOf(b).c} cancelled</p>}{paxOf(b).r > 0 && <p className="text-[11px] text-red-600">{paxOf(b).r} rejected</p>}</td>
-                              <td className="px-3 py-2.5 text-xs"><MoneyLine label="Adv" v={b.advance} /><MoneyLine label="Bal" v={b.balance} /></td>
-                              <td className="px-3 py-2.5 text-xs">
-                                {b.gvCancellation || b.irctcCancellation || b.refund ? (
-                                  <><Kv label="GV" v={b.gvCancellation} /><Kv label="IRCTC" v={b.irctcCancellation} /><Kv label="Refund" v={b.refund} /></>
-                                ) : <span className="text-gray-400">—</span>}
-                              </td>
-                              <td className="px-3"><Pill s={b.state} />{b.requestedTr > 0 && <p className="mt-1 text-[11px] font-semibold text-orange-700">{b.requestedTr} cancel request</p>}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    {/* Total — ellaa screen ku um */}
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-1 border-t-2 border-gray-200 bg-gray-50 px-4 py-3 text-xs sm:grid-cols-3 lg:grid-cols-6">
-                      <p className="col-span-2 text-sm font-bold sm:col-span-3 lg:col-span-1">Total · {rows.length} bookings<span className="block text-xs font-semibold text-gray-600">{sum(rows, (b) => paxOf(b).a)} active pax · {sum(rows, (b) => paxOf(b).c)} cancelled · {sum(rows, (b) => paxOf(b).r)} rejected</span></p>
-                      <Kv label="Advance paid" v={sum(rows, (b) => (countsMoney(b) && b.advance?.paid ? b.advance.amount : 0))} bold />
-                      <Kv label="Balance paid" v={sum(rows, (b) => (countsMoney(b) && b.balance?.paid ? b.balance.amount : 0))} bold />
-                      <Kv label="GV cancel" v={sum(rows, (b) => b.gvCancellation)} bold />
-                      <Kv label="IRCTC cancel" v={sum(rows, (b) => b.irctcCancellation)} bold />
-                      <Kv label="Refund" v={sum(rows, (b) => b.refund)} bold />
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    {mobileFilters("lg")}
-                    {/* Mobile / tablet — cards */}
-                    <ul className="grid items-start gap-2 bg-slate-50/70 p-3 xl:hidden">
-                      {rows.map((e) => {
-                        const open = openId === e._id;
-                        return (
-                          <li key={e._id} onClick={() => toggleCard(e._id)} aria-expanded={open} className={cardCls(open)}>
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-medium tabular-nums tracking-wide text-slate-500">{e.fitCode || "—"}</span>
-                              <span className="flex items-center gap-1.5"><StagePill s={e.stage} /><Chevron open={open} /></span>
-                            </div>
-                            <p className="mt-1.5 truncate font-semibold text-gray-900">{e.name}</p>
-                            <p className="truncate text-xs text-gray-600"><b className="font-semibold text-slate-800">{e.destination || "—"}</b>{duration(e) ? ` · ${duration(e)}` : ""} · {e.travelDate ? fmtDate(e.travelDate) : "No date"}</p>
-                            {open && (
-                              <>
-                                {e.mobile && <p className="mt-1.5 text-xs text-gray-500">📞 {e.mobile}</p>}
-                                <p className="mt-1 text-xs text-gray-600">Raised by <b className="text-gray-900">{raiserName(e)}</b></p>
-                                <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl bg-gray-50 p-2.5 text-xs sm:grid-cols-3">
-                                  <p><span className="text-gray-500">Enquired </span>{fmtDate(e.createdAt)}</p>
-                                  {e.pickupDate && <p><span className="text-gray-500">Pickup </span><b className="text-red-600">{fmtDate(e.pickupDate)}</b></p>}
-                                  {e.salesValue > 0 && <p><span className="text-gray-500">Sales </span><b className="text-green-700">{inr(e.salesValue)}</b></p>}
-                                  {e.cancellationCharge > 0 && <p><span className="text-gray-500">Cancellation </span><b className="text-rose-700">{inr(e.cancellationCharge)}</b></p>}
-                                  {e.pax > 0 && <p><span className="text-gray-500">Pax </span>{e.pax}</p>}
-                                </div>
-                                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                                  <ZoneChips zones={e.zones} />
-                                  {!ALL && view === "fwdBy" && <span>Forwarded to <b>{fwdNames(e.fwdOut)}</b></span>}
-                                  {!ALL && view === "fwdTo" && <span>Forwarded by <b>{fwdNames(e.fwdIn)}</b></span>}
-                                  {fitExtra.length > 0 && <span>Currently handled by <b>{ownerName(e)}</b></span>}
-                                  {e.lastBy && <span className="text-gray-500">{ACTION_LABEL[e.lastBy.action] || "Updated"} by <b className="text-gray-800">{e.lastBy.key ? nameOf(e.lastBy.key) : e.lastBy.name || "—"}</b></span>}
-                                </div>
-                              </>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {/* Desktop mattum — table */}
-                    <div className="hidden xl:block">
-                      <table className="fr w-full table-fixed text-left text-sm">
-                        <thead className="text-[11.5px] font-semibold text-slate-500"><tr>
-                          {head("code", "w-[17%]")}{head("name", "w-[16%]")}{head("trip")}
-                          {visibleCols.filter((id) => ["fto", "fby", "with"].includes(id)).map((id) => head(id, "w-[13%]"))}
-                          {head("value", "w-[11%]")}{head("stage", "w-[16%]")}
-                        </tr></thead>
-                        <tbody>
-                          {rows.map((e) => (
-                            <tr key={e._id}>
-                              <td className="px-3 py-3">
-                                <span className="flex items-center gap-2.5"><DateTile d={e.createdAt} /><span className="min-w-0"><span className="block text-xs font-medium tabular-nums tracking-wide text-slate-500">{e.fitCode || "—"}</span>
-                                <span className="block truncate text-[11px] text-gray-500" title={raiserName(e)}>by <b className="text-gray-700">{raiserName(e)}</b></span></span></span>
-                              </td>
-                              <td className="px-3 py-3">
-                                <p className="truncate font-semibold text-gray-900" title={e.name}>{e.name || "—"}</p>
-                                <p className="truncate text-xs text-gray-500">{[e.mobile, e.pax ? `${e.pax} pax` : ""].filter(Boolean).join(" · ")}</p>
-                              </td>
-                              <td className="px-3 py-3">
-                                <p className="truncate"><b className="font-semibold text-slate-800">{e.destination || "—"}</b><span className="text-xs text-gray-500">{duration(e) ? ` · ${duration(e)}` : ""}</span></p>
-                                <p className="truncate text-xs text-gray-600">{e.travelDate ? fmtDate(e.travelDate) : "No date"}{e.pickupDate && <span className="font-semibold text-red-600"> · {fmtDate(e.pickupDate)}</span>}</p>
-                                {e.zones?.length > 0 && <div className="mt-1"><ZoneChips zones={e.zones} /></div>}
-                              </td>
-                              {!ALL && view === "fwdBy" && <td className="truncate px-3 py-3 text-xs font-semibold">{fwdNames(e.fwdOut)}</td>}
-                              {!ALL && view === "fwdTo" && <td className="truncate px-3 py-3 text-xs font-semibold">{fwdNames(e.fwdIn)}</td>}
-                              {fitExtra.length > 0 && <td className={`truncate px-3 py-3 text-xs font-semibold ${e.ownerKey ? "text-gray-900" : "text-gray-400"}`} title={ownerName(e)}>{ownerName(e)}</td>}
-                              <td className="px-3 py-3 text-xs">
-                                {e.salesValue || e.cancellationCharge ? (
-                                  <>
-                                    {e.salesValue > 0 && <p className="font-semibold text-green-700">{inr(e.salesValue)}</p>}
-                                    {e.cancellationCharge > 0 && <p className="font-semibold text-rose-700">−{inr(e.cancellationCharge)} <span className="font-normal text-gray-500">cancel</span></p>}
-                                  </>
-                                ) : <span className="text-gray-400">—</span>}
-                              </td>
-                              <td className="px-3">
-                                <StagePill s={e.stage} />
-                                {e.lastBy && (
-                                  <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-gray-500" title={`${ACTION_LABEL[e.lastBy.action] || "Updated"} by ${e.lastBy.key ? nameOf(e.lastBy.key) : e.lastBy.name || "—"}`}>
-                                    {ACTION_LABEL[e.lastBy.action] || "Updated"} by <b className="text-gray-700">{e.lastBy.key ? nameOf(e.lastBy.key) : e.lastBy.name || "—"}</b> · {fmtDate(e.lastBy.at)}
-                                  </p>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    <div className="flex flex-wrap justify-between gap-2 border-t-2 border-gray-200 bg-gray-50 px-4 py-3 text-sm font-bold">
-                      <span>Total · {rows.length} enquiries</span><span className="flex flex-wrap gap-x-4"><span className="text-green-700">Sales value {inr(sum(rows.filter(isSale), (e) => e.salesValue))}</span><span className="text-rose-700">Cancellation {inr(sum(rows, (e) => e.cancellationCharge))}</span></span>
-                    </div>
-                  </>
-                )}
-              </div>
             </>
           )}
-        </>
-      )}
         </main>
       </div>
     </div>

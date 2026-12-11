@@ -58,7 +58,7 @@ export default function TaskRequests() {
             { key: "withdrawn", label: "Revoked history", count: counts.withdrawn || 0 },
           ]}
         />
-        <select className={`${inputCls} mb-6 sm:w-56`} value={type} onChange={(e) => setType(e.target.value)} aria-label="Request type">
+        <select className={`${inputCls} mb-5 sm:mb-6 sm:w-56`} value={type} onChange={(e) => setType(e.target.value)} aria-label="Request type">
           <option value="">ETA and forward</option>
           <option value="eta">ETA only</option>
           <option value="forward">Forward only</option>
@@ -75,24 +75,24 @@ export default function TaskRequests() {
             const t = r.task || {};
             return (
               <li key={r._id} className={`overflow-hidden rounded-2xl border-l-[6px] ${r.type === "eta" ? "border-amber-400" : "border-blue-500"}`}>
-                <Card className="rounded-l-none">
-                  <div className="flex flex-wrap items-start gap-4">
-                    <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${r.type === "eta" ? "bg-amber-50 text-amber-700" : "bg-blue-50 text-blue-700"}`}>
+                <Card className="rounded-l-none !p-4 sm:!p-6">
+                  <div className="flex flex-wrap items-start gap-3 sm:gap-4">
+                    <div className={`hidden h-10 w-10 shrink-0 place-items-center rounded-full sm:grid ${r.type === "eta" ? "bg-amber-50 text-amber-700" : "bg-blue-50 text-blue-700"}`}>
                       {r.type === "eta" ? <CalendarClock size={20} /> : <Forward size={20} />}
                     </div>
-                    <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="min-w-0 flex-1 basis-full space-y-1.5 sm:basis-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge color={r.type === "eta" ? "amber" : "blue"}>{r.type === "eta" ? "ETA request" : "Forward request"}</Badge>
-                        <span className="font-semibold text-gray-900">{t.title || "Task removed"}</span>
+                        <span className="basis-full font-semibold text-gray-900 sm:basis-auto">{t.title || "Task removed"}</span>
                         {t.tripCode && <span className="font-mono text-[13px] text-gray-600">{t.tripCode}</span>}
                         {t.variantName && <span className="text-[13px] text-gray-500">{tripName(t.variantName, t.tripStartDate)}{t.tripStartDate ? ` · starts ${fmtDay(t.tripStartDate)}` : ""}</span>}
                       </div>
-                      <p className="text-[14px] text-gray-700">
+                      <p className="break-words text-[14px] text-gray-700">
                         <b>{staffName(r.requestedBy)}</b>
                         {r.type === "eta" ? (
                           <>
                             {" "}wants to move the date{" "}
-                            <span className="inline-flex items-center gap-1 font-semibold">
+                            <span className="inline-flex flex-wrap items-center gap-1 font-semibold">
                               {fmtDay(t.dueDate)} <ArrowRight size={14} /> {fmtDay(r.newDate)}
                             </span>
                           </>
@@ -120,14 +120,14 @@ export default function TaskRequests() {
                       </p>
                     </div>
                     {r.status === "pending" ? (
-                      <div className="flex gap-2">
-                        <Btn kind="ghostDanger" onClick={() => (setNote(""), setDeciding({ req: r, decision: "reject" }))}>Reject</Btn>
-                        <Btn onClick={() => (setNote(""), setDeciding({ req: r, decision: "approve" }))}>Approve</Btn>
+                      <div className="flex w-full gap-2 sm:w-auto">
+                        <Btn kind="ghostDanger" className="flex-1 sm:flex-none" onClick={() => (setNote(""), setDeciding({ req: r, decision: "reject" }))}>Reject</Btn>
+                        <Btn className="flex-1 sm:flex-none" onClick={() => (setNote(""), setDeciding({ req: r, decision: "approve" }))}>Approve</Btn>
                       </div>
                     ) : (
-                      <Badge color={r.status === "approved" ? "green" : r.status === "withdrawn" ? "gray" : "red"}>
+                      <span className="order-first sm:order-none"><Badge color={r.status === "approved" ? "green" : r.status === "withdrawn" ? "gray" : "red"}>
                         {r.status === "approved" ? "Approved" : r.status === "withdrawn" ? "Withdrawn" : "Rejected"}
-                      </Badge>
+                      </Badge></span>
                     )}
                   </div>
                 </Card>

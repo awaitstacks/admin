@@ -120,7 +120,7 @@ const rulePreview = (f) => {
 };
 
 const Segmented = ({ value, onChange, options, label }) => (
-  <div className="inline-flex rounded-xl border border-gray-300 bg-white p-1" role="radiogroup" aria-label={label}>
+  <div className="flex w-full flex-col gap-1 rounded-xl border border-gray-300 bg-white p-1 sm:inline-flex sm:w-auto sm:flex-row sm:gap-0" role="radiogroup" aria-label={label}>
     {options.map((o) => (
       <button
         key={o.value}
@@ -128,7 +128,7 @@ const Segmented = ({ value, onChange, options, label }) => (
         role="radio"
         aria-checked={value === o.value}
         onClick={() => onChange(o.value)}
-        className={`rounded-lg px-4 py-1.5 text-[13.5px] font-semibold ${value === o.value ? "bg-blue-600 text-white shadow-sm" : "text-gray-600 hover:bg-gray-100"}`}
+        className={`flex-1 rounded-lg px-2 py-2 text-[13.5px] font-semibold sm:flex-initial sm:px-4 sm:py-1.5 ${value === o.value ? "bg-blue-600 text-white shadow-sm" : "text-gray-600 hover:bg-gray-100"}`}
       >
         {o.label}
       </button>
@@ -151,10 +151,10 @@ function NewTaskTab({ api, editing, onDone }) {
     setF(
       editing
         ? {
-            title: editing.title, description: editing.description || "", type: isOcc(editing) ? "occurrence" : editing.type, mode: editing.mode || "once", baseOn: editing.baseOn || "trip", daysBefore: editing.daysBefore ?? "",
-            manualDate: editing.manualDate || "", manualEndDate: editing.manualEndDate || "", manualWeekdays: editing.manualWeekdays || [],
-            repeatEvery: editing.repeatEvery || "week", repeatWeekdays: editing.repeatWeekdays || [], repeatMonthDays: editing.repeatMonthDays || [],
-          }
+          title: editing.title, description: editing.description || "", type: isOcc(editing) ? "occurrence" : editing.type, mode: editing.mode || "once", baseOn: editing.baseOn || "trip", daysBefore: editing.daysBefore ?? "",
+          manualDate: editing.manualDate || "", manualEndDate: editing.manualEndDate || "", manualWeekdays: editing.manualWeekdays || [],
+          repeatEvery: editing.repeatEvery || "week", repeatWeekdays: editing.repeatWeekdays || [], repeatMonthDays: editing.repeatMonthDays || [],
+        }
         : blankTask,
     );
   }, [editing]);
@@ -298,7 +298,7 @@ function NewTaskTab({ api, editing, onDone }) {
               <p className="mt-1 text-[12.5px] text-gray-500">Both dates come from Tour Costing.</p>
             </div>
             <Field label={f.baseOn === "vendor" ? "Days before vendor start" : "Days before trip start"}>
-              <input type="number" min="0" max="365" className={`${inputCls} !w-40`} value={f.daysBefore} onChange={set("daysBefore")} placeholder="30" />
+              <input type="number" inputMode="numeric" min="0" max="365" className={`${inputCls} !w-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`} value={f.daysBefore} onChange={set("daysBefore")} onWheel={(e) => e.currentTarget.blur()} placeholder="30" />
             </Field>
           </div>
         ) : (
@@ -366,20 +366,20 @@ function CreatedTasksTab({ api, templates, reload, onEdit }) {
         return (
           <section key={k.key} className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_1px_3px_rgba(16,24,40,0.06)]">
             <span className={`absolute inset-y-0 left-0 w-1.5 ${k.bar}`} aria-hidden="true" />
-            <h3 className={`flex items-center justify-between gap-3 px-6 py-3 ${k.soft}`}>
-              <span className="flex items-center gap-2 text-[16px] font-bold">
+            <h3 className={`flex items-start justify-between gap-3 px-5 py-3 sm:items-center sm:px-6 ${k.soft}`}>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[16px] font-bold">
                 <Icon size={18} /> {k.label}
-                <span className="text-[13px] font-medium opacity-80">· {k.hint}</span>
+                <span className="basis-full text-[12.5px] font-medium opacity-80 sm:basis-auto sm:text-[13px]"><span className="hidden sm:inline">· </span>{k.hint}</span>
               </span>
               <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[12.5px] font-bold">{rows.length}</span>
             </h3>
             {!rows.length ? (
-              <p className="px-6 py-5 text-[13.5px] text-gray-500">No {k.label.toLowerCase()} tasks.</p>
+              <p className="px-5 py-5 text-[13.5px] text-gray-500 sm:px-6">No {k.label.toLowerCase()} tasks.</p>
             ) : (
               <ul className="divide-y divide-gray-100">
                 {rows.map((t) => (
-                  <li key={t._id} className={`flex flex-wrap items-center gap-3 py-4 pl-6 pr-5 ${t.active ? "" : "opacity-60"}`}>
-                    <div className="min-w-0 flex-1">
+                  <li key={t._id} className={`flex flex-wrap items-center gap-2 py-4 pl-5 pr-4 sm:gap-3 sm:pl-6 sm:pr-5 ${t.active ? "" : "opacity-60"}`}>
+                    <div className="min-w-0 flex-1 basis-full sm:basis-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[15px] font-semibold text-gray-900">{t.title}</span>
                         {typeBadge(t)}
@@ -544,18 +544,18 @@ function AssignTab({ api, templates, staff, visit = 0 }) {
     pickedT.forEach((tp) => {
       const dates = isOcc(tp)
         ? // End date irundhaa ellaa thadavaiyum; illana adutha 3 (apram um thodarum)
-          nextOccurrences(tp, tp.manualDate > today ? tp.manualDate : today, tp.manualEndDate ? 62 : 3).map((d) => ({ date: d, trip: null, end: "" }))
+        nextOccurrences(tp, tp.manualDate > today ? tp.manualDate : today, tp.manualEndDate ? 62 : 3).map((d) => ({ date: d, trip: null, end: "" }))
         : tp.type === "manual"
           ? tp.manualWeekdays?.length
             ? manualDates(tp.manualDate, tp.manualEndDate, tp.manualWeekdays).map((d) => ({ date: d, trip: null, end: "" }))
             : [{ date: tp.manualDate, trip: null, end: tp.manualEndDate }]
           : liveTrips.flatMap((tr) => {
-              const n = Number(tp.daysBefore) || 0;
-              const start = tp.baseOn === "vendor" ? tr.vendorStartDate : tr.tripStartDate;
-              if (!start) return [{ date: "", trip: tr, noVendor: true }]; // vendor date illa
-              const ds = tp.mode === "repeat" && n > 0 ? [addDaysStr(start, -n), addDaysStr(start, -(n - 1))] : [addDaysStr(start, -n)];
-              return ds.map((d) => ({ date: d, trip: tr }));
-            });
+            const n = Number(tp.daysBefore) || 0;
+            const start = tp.baseOn === "vendor" ? tr.vendorStartDate : tr.tripStartDate;
+            if (!start) return [{ date: "", trip: tr, noVendor: true }]; // vendor date illa
+            const ds = tp.mode === "repeat" && n > 0 ? [addDaysStr(start, -n), addDaysStr(start, -(n - 1))] : [addDaysStr(start, -n)];
+            return ds.map((d) => ({ date: d, trip: tr }));
+          });
       dates.forEach(({ date, trip, end, noVendor }) => {
         if (noVendor) {
           rows.push({ key: `${tp._id}:${trip._id}:nv`, date: "9999", end: "", task: tp, trip, already: [], past: false, noVendor: true });
@@ -1215,7 +1215,7 @@ function AllTasksTab({ api, variants, staff, visit = 0 }) {
 
   const KIND_LABEL = { once: "One time", repeat: "Repeat", manual: "Manual" };
   const fCls = "h-11 w-full rounded-xl border border-gray-200 bg-white px-4 text-[14px] text-gray-800 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 disabled:bg-gray-50 disabled:text-gray-400";
-  const seg = (on) => `flex-1 whitespace-nowrap rounded-lg px-2 text-[12.5px] font-semibold ${on ? "bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-200" : "text-gray-600 hover:text-gray-900"}`;
+  const seg = (on) => `min-h-[2.25rem] flex-auto whitespace-nowrap rounded-lg px-2 text-[12.5px] font-semibold sm:flex-1 ${on ? "bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-200" : "text-gray-600 hover:text-gray-900"}`;
 
   const statusSel = (
     <select className={fCls} value={status} aria-label="Status" onChange={(e) => setV({ ...v, status: e.target.value })}>
@@ -1304,7 +1304,7 @@ function AllTasksTab({ api, variants, staff, visit = 0 }) {
   return (
     <Card>
       <div className={`mb-5 grid gap-2.5 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:grid-cols-2 ${type === "occ" ? "lg:grid-cols-6" : "lg:grid-cols-5"}`}>
-        <div className={`flex h-11 gap-1 rounded-xl bg-gray-100 p-1 sm:col-span-2 ${byEmp ? "opacity-40" : ""}`} role="radiogroup" aria-label="Task type">
+        <div className={`flex min-h-[2.75rem] flex-wrap gap-1 rounded-xl bg-gray-100 p-1 sm:col-span-2 sm:flex-nowrap ${byEmp ? "opacity-40" : ""}`} role="radiogroup" aria-label="Task type">
           <button type="button" role="radio" aria-checked={type === "auto"} disabled={byEmp} className={seg(type === "auto")} onClick={() => setV({ ...v, type: "auto" })}>
             One time &amp; Repeat
           </button>
@@ -1360,17 +1360,18 @@ function AllTasksTab({ api, variants, staff, visit = 0 }) {
           </select>
           {type === "occ" && <div className="w-full sm:w-60">{statusSel}</div>}
           {type !== "occ" && <SearchPick
+            className="basis-full sm:basis-auto"
             disabled={byEmp || type === "occ"}
             options={tourOptions}
             value={tours}
             onChange={(list) => setV({ ...v, [type === "manual" ? "manTours" : "autoTours"]: list })}
           />}
-          {type === "occ" && <span className="flex-1" />}
+          {type === "occ" && <span className="hidden flex-1 sm:block" />}
           <button
             type="button"
             disabled={!filtered}
             onClick={() => setV({})}
-            className="flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 text-[14px] font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 text-[14px] font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
           >
             <X size={15} /> Clear
           </button>
@@ -1424,7 +1425,7 @@ function AllTasksTab({ api, variants, staff, visit = 0 }) {
                 {sec.kind !== "emp" && (
                   <h3 className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-2">
                     {sec.kind === "trip" ? (
-                      <span className="flex items-center gap-3">
+                      <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <span className={`rounded-lg px-2.5 py-1 font-mono text-[13px] font-bold ${c.chip}`}>{sec.trip.tripCode}</span>
                         <span className="text-[16px] font-bold text-gray-900">{tripName(sec.trip.variantName, sec.trip.tripStartDate)}</span>
                         <span className="text-[13px] text-gray-500">
@@ -1453,7 +1454,7 @@ function AllTasksTab({ api, variants, staff, visit = 0 }) {
                   const showTrip = sec.kind !== "trip" && !sec.noTrip;
                   return (
                     <div key={g.key} className={`overflow-hidden rounded-2xl ring-1 ${ec.ring}`}>
-                      <div className={`flex flex-wrap items-center justify-between gap-2 px-5 py-3 ${ec.head}`}>
+                      <div className={`flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5 ${ec.head}`}>
                         <span className="flex items-center gap-3">
                           <span className={`grid h-9 w-9 place-items-center rounded-xl text-[13px] font-bold ${ec.chip}`}>{initials(g.staff?.fullName)}</span>
                           <span>
@@ -1466,7 +1467,28 @@ function AllTasksTab({ api, variants, staff, visit = 0 }) {
                           {eLate > 0 && <span className="rounded-full bg-red-600 px-2.5 py-0.5 text-white">{eLate} overdue</span>}
                         </span>
                       </div>
-                      <div className="overflow-x-auto bg-white">
+                      {/* Mobile — ovvoru task um thani block (table scroll venaam) */}
+                      <ul className="divide-y divide-gray-100 bg-white sm:hidden">
+                        {g.rows.map((t) => (
+                          <li key={t._id} className="space-y-2 px-4 py-3 text-[14px]">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0"><TaskCell t={t} /></div>
+                              <div className="shrink-0"><StatusCell t={t} /></div>
+                            </div>
+                            <div className="text-[13px]">
+                              <span className="block text-[12px] font-semibold text-gray-500">Remind on</span>
+                              <RemindCell t={t} />
+                            </div>
+                            {showTrip && (
+                              <p className="text-[13px] text-gray-600">
+                                {t.tripCode ? <><span className="font-mono font-semibold text-gray-800">{t.tripCode}</span> · {tripName(t.variantName, t.tripStartDate)}</> : "No trip"}
+                              </p>
+                            )}
+                            <div className="[&>span]:flex [&>span]:flex-wrap [&_button]:flex-1"><Actions t={t} /></div>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="hidden overflow-x-auto bg-white sm:block">
                         <table className="w-full min-w-[680px] text-left text-[14px]">
                           <thead className="border-b border-gray-100 text-[12.5px] text-gray-500">
                             <tr>
@@ -1561,18 +1583,18 @@ function AllTasksTab({ api, variants, staff, visit = 0 }) {
               </Field>
             </div>
           ) : (
-          <div className={`grid gap-4 ${editing.dates.length > 1 ? "sm:grid-cols-2" : ""}`}>
-            {editing.dates.map((d, i) => (
-              <Field key={i} label={editing.dates.length > 1 ? (i === 0 ? "First remind date" : "Second remind date") : "Remind date"}>
-                <input
-                  type="date"
-                  className={inputCls}
-                  value={d}
-                  onChange={(e) => setEditing({ ...editing, dates: editing.dates.map((x, k) => (k === i ? e.target.value : x)) })}
-                />
-              </Field>
-            ))}
-          </div>
+            <div className={`grid gap-4 ${editing.dates.length > 1 ? "sm:grid-cols-2" : ""}`}>
+              {editing.dates.map((d, i) => (
+                <Field key={i} label={editing.dates.length > 1 ? (i === 0 ? "First remind date" : "Second remind date") : "Remind date"}>
+                  <input
+                    type="date"
+                    className={inputCls}
+                    value={d}
+                    onChange={(e) => setEditing({ ...editing, dates: editing.dates.map((x, k) => (k === i ? e.target.value : x)) })}
+                  />
+                </Field>
+              ))}
+            </div>
           )}
           <p className="text-[12.5px] text-gray-500">If you change the date, it stays fixed even if the trip date changes later.</p>
         </Modal>

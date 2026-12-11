@@ -105,19 +105,19 @@ export const Page = ({ title, subtitle, icon: Icon, accent = "emerald", actions,
   const a = ACCENTS[accent] || ACCENTS.emerald;
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 lg:pt-8">
-      <header className={`relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-r ${a.banner} px-6 py-6 text-white shadow-lg sm:px-8`}>
+      <header className={`relative mb-5 overflow-hidden rounded-3xl bg-gradient-to-r ${a.banner} px-5 py-5 text-white shadow-lg sm:mb-6 sm:px-8 sm:py-6`}>
         <span className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/15" aria-hidden="true" />
         <span className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-white/10" aria-hidden="true" />
-        <div className="relative flex flex-wrap items-center justify-between gap-4 pl-10 lg:pl-0">
-          <div className="flex items-center gap-4">
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             {Icon && (
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/20 ring-1 ring-white/40 backdrop-blur">
-                <Icon size={28} />
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20 ring-1 ring-white/40 backdrop-blur sm:h-14 sm:w-14">
+                <Icon size={24} className="sm:h-7 sm:w-7" />
               </span>
             )}
-            <div>
-              <h1 className="text-[28px] font-bold leading-tight">{title}</h1>
-              {subtitle && <p className="mt-0.5 text-[14px] text-white/85">{subtitle}</p>}
+            <div className="min-w-0">
+              <h1 className="text-[22px] font-bold leading-tight sm:text-[28px]">{title}</h1>
+              {subtitle && <p className="mt-0.5 text-[13px] leading-snug text-white/85 sm:text-[14px] sm:leading-normal">{subtitle}</p>}
             </div>
           </div>
           {actions}
@@ -147,7 +147,7 @@ export const Card = ({ title, subtitle, right, children, className = "" }) => (
 export const Tabs = ({ tabs, value, onChange }) => {
   const a = ACCENTS[useContext(AccentCtx)] || ACCENTS.emerald;
   return (
-    <div className="mb-6 flex gap-2 overflow-x-auto rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-gray-200" role="tablist">
+    <div className="mb-5 flex flex-wrap gap-1.5 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-gray-200 sm:mb-6 sm:flex-nowrap sm:gap-2 sm:overflow-x-auto" role="tablist">
       {tabs.map((t) => {
         const on = value === t.key;
         const Icon = t.icon;
@@ -158,7 +158,7 @@ export const Tabs = ({ tabs, value, onChange }) => {
             role="tab"
             aria-selected={on}
             onClick={() => onChange(t.key)}
-            className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-[14.5px] font-semibold transition-colors ${
+            className={`inline-flex flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-[13.5px] font-semibold transition-colors sm:flex-none sm:shrink-0 sm:px-4 sm:text-[14.5px] ${
               on ? `${a.tab} text-white shadow-md` : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
             }`}
           >

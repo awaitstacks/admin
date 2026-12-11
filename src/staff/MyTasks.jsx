@@ -104,7 +104,7 @@ function TaskCard({ t, today, onAction }) {
       )}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-full lg:basis-0">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-[15.5px] font-bold text-gray-900">{t.title}</h3>
             {open && isToday && <Badge color="green" dot>Today</Badge>}
@@ -155,7 +155,8 @@ function TaskCard({ t, today, onAction }) {
             )}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        {/* Mobile: 3 button keela onnu keela onnu · Tablet: keela oru varisai · Desktop: pakkathula */}
+        <div className="grid w-full gap-2 sm:grid-cols-3 lg:flex lg:w-auto lg:flex-wrap">
           {open ? (
             <>
               <Btn kind="light" className="px-3 py-1.5 text-[13px]" disabled={!!req} onClick={() => onAction("eta", t)}>
@@ -169,7 +170,7 @@ function TaskCard({ t, today, onAction }) {
               </Btn>
             </>
           ) : (
-            <Btn kind="light" className="px-3 py-1.5 text-[13px]" onClick={() => onAction("reopen", t)}>
+            <Btn kind="light" className="px-3 py-1.5 text-[13px] sm:col-start-3" onClick={() => onAction("reopen", t)}>
               <RotateCcw size={15} /> Reopen
             </Btn>
           )}
@@ -421,7 +422,7 @@ export default function MyTasks() {
       <header className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 px-6 py-6 text-white shadow-lg sm:px-8">
         <span className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/15" aria-hidden="true" />
         <div className="relative pl-10 lg:pl-0">
-          <h1 className="text-[28px] font-bold leading-tight">My Tasks</h1>
+          <h1 className="text-[22px] font-bold leading-tight sm:text-[28px]">My Tasks</h1>
           <p className="mt-0.5 text-[14px] text-white/90">
             {data ? (count ? `${count} task${count === 1 ? "" : "s"} need${count === 1 ? "s" : ""} your attention today.` : "Nothing due today.") : " "}
             {lateCount > 0 && <b className="ml-1">{lateCount} overdue.</b>}
@@ -441,9 +442,9 @@ export default function MyTasks() {
           {alarmOn ? <BellRing size={16} /> : <BellOff size={16} />}
           Alarm {alarmOn ? "on" : "off"}
         </button>
-        <label className="flex items-center gap-2 text-[13px] font-semibold text-gray-600">
+        <label className="flex min-w-[11rem] flex-1 items-center gap-2 text-[13px] font-semibold text-gray-600 sm:min-w-0 sm:flex-none">
           Tone
-          <select className={`${inputCls} !w-auto py-2`} value={tone} onChange={(e) => pickTone(e.target.value)} aria-label="Alarm tone" disabled={!alarmOn}>
+          <select className={`${inputCls} min-w-0 py-2 sm:!w-auto`} value={tone} onChange={(e) => pickTone(e.target.value)} aria-label="Alarm tone" disabled={!alarmOn}>
             <optgroup label="Mild">
               {TONES.filter((t) => t.mild).map((t) => (
                 <option key={t.key} value={t.key}>{t.label}</option>
@@ -471,13 +472,13 @@ export default function MyTasks() {
             </button>
           ))}
         </div>
-        <Btn kind="light" className="py-2" onClick={() => previewTone(tone)} disabled={!alarmOn}>
+        <Btn kind="light" className="flex-auto py-2 sm:flex-none" onClick={() => previewTone(tone)} disabled={!alarmOn}>
           <Volume2 size={16} /> Play
         </Btn>
-        <Btn kind="light" className="py-2" onClick={() => setCfgOpen({ ...alarmCfg })} disabled={!alarmOn}>
+        <Btn kind="light" className="flex-auto py-2 sm:flex-none" onClick={() => setCfgOpen({ ...alarmCfg })} disabled={!alarmOn}>
           <SlidersHorizontal size={16} /> Reminder settings
         </Btn>
-        <Btn kind="light" className="py-2" onClick={testAlert}>
+        <Btn kind="light" className="flex-auto py-2 sm:flex-none" onClick={testAlert}>
           <BellRing size={16} /> Test alert
         </Btn>
         {alarmOn && (
@@ -487,7 +488,7 @@ export default function MyTasks() {
           </p>
         )}
         {perm === "default" && (
-          <Btn kind="light" className="py-2" onClick={askPermission}>
+          <Btn kind="light" className="w-full py-2 sm:w-auto" onClick={askPermission}>
             Turn on desktop alerts
           </Btn>
         )}
@@ -558,9 +559,9 @@ export default function MyTasks() {
             ))}
           </div>
           <div className="flex flex-wrap gap-2.5">
-            <SearchPick placeholder="Search trip..." options={tripOpts} value={filt.trips} onChange={(list) => setFilt({ ...filt, trips: list })} />
+            <SearchPick className="basis-full sm:basis-auto" placeholder="Search trip..." options={tripOpts} value={filt.trips} onChange={(list) => setFilt({ ...filt, trips: list })} />
             <button type="button" disabled={!filtered} onClick={() => setFilt(NO_FILT)}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 text-[13.5px] font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40">
+              className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 text-[13.5px] font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto">
               Clear
             </button>
           </div>

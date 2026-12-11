@@ -162,9 +162,9 @@ export default function TourCosting() {
     }));
   const rangeLabel = filter.range
     ? [
-        filter.fromYear || filter.toYear ? `${filter.fromYear || "…"}–${filter.toYear || "…"}` : "all years",
-        filter.fromMonth || filter.toMonth ? `${MONTH_NAMES[(Number(filter.fromMonth) || 1) - 1].slice(0, 3)}–${MONTH_NAMES[(Number(filter.toMonth) || 12) - 1].slice(0, 3)}` : "",
-      ].filter(Boolean).join(" · ")
+      filter.fromYear || filter.toYear ? `${filter.fromYear || "…"}–${filter.toYear || "…"}` : "all years",
+      filter.fromMonth || filter.toMonth ? `${MONTH_NAMES[(Number(filter.fromMonth) || 1) - 1].slice(0, 3)}–${MONTH_NAMES[(Number(filter.toMonth) || 12) - 1].slice(0, 3)}` : "",
+    ].filter(Boolean).join(" · ")
     : `${year === "all" ? "all years" : year}${filter.month ? ` · ${MONTH_NAMES[Number(filter.month) - 1].slice(0, 3)}` : ""}`;
   const isFiltered = JSON.stringify({ ...filter, year: filter.year }) !== JSON.stringify(EMPTY_F);
   const countBy = (st) => yearRows.filter((t) => st.includes(t.status)).length;
@@ -267,9 +267,8 @@ export default function TourCosting() {
                     type="button"
                     onClick={() => setSkip((v) => !v)}
                     aria-pressed={skip}
-                    className={`flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-[13.5px] font-semibold transition-colors ${
-                      skip ? "border-amber-300 bg-amber-50 text-amber-800" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
-                    }`}
+                    className={`flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-[13.5px] font-semibold transition-colors ${skip ? "border-amber-300 bg-amber-50 text-amber-800" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                      }`}
                   >
                     <SkipForward size={15} />
                     {skip ? `Skipping serial. Use ${next.normalCode} instead` : `Skip serial and use ${next.skipCode}`}
@@ -343,15 +342,16 @@ export default function TourCosting() {
             {/* Line 2 — Search tour (Task Scheduler maadhiri: type → list → click → chip) · Clear */}
             <div className="flex flex-wrap gap-2.5 sm:col-span-2 lg:col-span-4">
               <SearchPick
+                className="basis-full sm:basis-auto"
                 placeholder="Search tour..."
                 options={variantOpts}
                 value={filter.variants}
                 onChange={(list) => setFilter((f) => ({ ...f, variants: list }))}
               />
-              <Btn kind="light" disabled={!isFiltered} onClick={() => setFilter(EMPTY_F)}>
+              <Btn kind="light" className="flex-1 sm:flex-none" disabled={!isFiltered} onClick={() => setFilter(EMPTY_F)}>
                 <X size={15} /> Clear
               </Btn>
-              <Btn kind="light" disabled={refreshing} onClick={refresh} title="Load the latest costings">
+              <Btn kind="light" className="flex-1 sm:flex-none" disabled={refreshing} onClick={refresh} title="Load the latest costings">
                 <RefreshCw size={15} className={refreshing ? "animate-spin motion-reduce:animate-none" : ""} /> {refreshing ? "Refreshing…" : "Refresh"}
               </Btn>
             </div>
@@ -377,44 +377,44 @@ export default function TourCosting() {
             groups.map((g) => {
               const mc = PALETTE[(Number(g.key.slice(5, 7)) - 1) % PALETTE.length];
               return (
-              <section key={g.key} aria-label={monthLabel(g.key)} className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_1px_3px_rgba(16,24,40,0.06)]">
-                <span className={`absolute inset-y-0 left-0 w-1.5 ${mc.bar}`} aria-hidden="true" />
-                <h3 className={`flex items-center justify-between px-6 py-3 ${mc.head}`}>
-                  <span className="text-[16px] font-bold">{monthLabel(g.key)}</span>
-                  <span className={`rounded-full px-2.5 py-0.5 text-[12.5px] font-bold ${mc.chip}`}>
-                    {g.rows.length} trip{g.rows.length === 1 ? "" : "s"}
-                  </span>
-                </h3>
-                <ul className="divide-y divide-gray-100">
-                  {g.rows.map((t) => {
-                    return (
-                      <li key={t._id} className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4 pl-6 pr-5 hover:bg-gray-50/60">
-                        <div className={`w-28 shrink-0 rounded-xl px-2 py-2 text-center ring-1 ${mc.ring} ${mc.head}`}>
-                          <p className="font-mono text-[16px] font-bold leading-tight">{t.tripCode}</p>
-                          {(t.manualCode || t.skippedSerial) && (
-                            <p className="mt-0.5 text-[11px] font-semibold opacity-80">{t.manualCode ? "First trip" : "Serial skipped"}</p>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-[15px] font-semibold text-gray-900">{tripName(t.variantName, t.tripStartDate)}</p>
-                        </div>
-                        <div className="w-36 text-[13px] text-gray-500">
-                          Trip starts
-                          <p className={`font-bold ${mc.text}`}>{fmtDay(t.tripStartDate)}</p>
-                        </div>
-                        <div className="w-36 text-[13px] text-gray-500">
-                          Vendor starts
-                          <p className="font-semibold text-gray-800">{fmtDay(t.vendorStartDate)}</p>
-                        </div>
-                        <div className="w-36"><TripStatus status={t.status} /></div>
-                        <Btn kind="light" className="px-3 py-1.5 text-[13px]" onClick={() => setEdit({ _id: t._id, tripCode: t.tripCode, tripStartDate: t.tripStartDate, vendorStartDate: t.vendorStartDate || "" })}>
-                          <Pencil size={14} /> Dates
-                        </Btn>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
+                <section key={g.key} aria-label={monthLabel(g.key)} className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_1px_3px_rgba(16,24,40,0.06)]">
+                  <span className={`absolute inset-y-0 left-0 w-1.5 ${mc.bar}`} aria-hidden="true" />
+                  <h3 className={`flex items-center justify-between px-5 py-3 sm:px-6 ${mc.head}`}>
+                    <span className="text-[16px] font-bold">{monthLabel(g.key)}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-[12.5px] font-bold ${mc.chip}`}>
+                      {g.rows.length} trip{g.rows.length === 1 ? "" : "s"}
+                    </span>
+                  </h3>
+                  <ul className="divide-y divide-gray-100">
+                    {g.rows.map((t) => {
+                      return (
+                        <li key={t._id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 pl-5 pr-4 hover:bg-gray-50/60 sm:gap-x-5 sm:pl-6 sm:pr-5">
+                          <div className={`w-24 shrink-0 sm:w-28 rounded-xl px-2 py-2 text-center ring-1 ${mc.ring} ${mc.head}`}>
+                            <p className="font-mono text-[16px] font-bold leading-tight">{t.tripCode}</p>
+                            {(t.manualCode || t.skippedSerial) && (
+                              <p className="mt-0.5 text-[11px] font-semibold opacity-80">{t.manualCode ? "First trip" : "Serial skipped"}</p>
+                            )}
+                          </div>
+                          <div className="min-w-[8rem] flex-1 basis-[calc(100%-8rem)] lg:basis-0">
+                            <p className="break-words text-[15px] font-semibold text-gray-900 lg:truncate">{tripName(t.variantName, t.tripStartDate)}</p>
+                          </div>
+                          <div className="w-full text-[13px] text-gray-500 sm:w-[calc(25%-1rem)] lg:w-36">
+                            Trip starts
+                            <p className={`font-bold ${mc.text}`}>{fmtDay(t.tripStartDate)}</p>
+                          </div>
+                          <div className="w-full text-[13px] text-gray-500 sm:w-[calc(25%-1rem)] lg:w-36">
+                            Vendor starts
+                            <p className="font-semibold text-gray-800">{fmtDay(t.vendorStartDate)}</p>
+                          </div>
+                          <div className="flex-1 lg:w-36 lg:flex-none"><TripStatus status={t.status} /></div>
+                          <Btn kind="light" className="px-3 py-1.5 text-[13px]" onClick={() => setEdit({ _id: t._id, tripCode: t.tripCode, tripStartDate: t.tripStartDate, vendorStartDate: t.vendorStartDate || "" })}>
+                            <Pencil size={14} /> Dates
+                          </Btn>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
               );
             })
           )}
