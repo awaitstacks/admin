@@ -462,7 +462,7 @@ function StaffLayout() {
 
   const allowedPaths = useMemo(() => new Set([...tabs, ...STAFF_ALWAYS_ALLOWED]), [tabs]);
   const staffRoutes = useMemo(() => appRoutes.filter((r) => allowedPaths.has(r.path)), [allowedPaths]);
-  const firstPath = groups[0]?.items[0]?.to || "/my-profile";
+    const firstPath = MY_TASKS_PATH;
 
   if (!staff && loadingMe) {
     return <div className="grid min-h-screen place-items-center text-[14px] text-gray-500">Loading…</div>;

@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import TourNavbar from "./components/TourNavbar.jsx";
 import TourSidebar from "./components/TourSidebar.jsx";
@@ -142,7 +142,7 @@ const TourApp = () => {
         <TourSidebar />
         <main className="flex-1 min-w-0 min-h-screen bg-[#F8F9FD]">
           <Routes>
-            <Route path="/" element={<></>} />
+            <Route path="/" element={<Navigate to={aToken ? "/admin-dashboard" : "/payment-tasks"} replace />} />
             {appRoutes.map((r) => (
               <Route key={r.path} path={r.path} element={r.element} />
             ))}
