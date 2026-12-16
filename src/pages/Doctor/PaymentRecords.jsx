@@ -638,12 +638,13 @@ const PaymentRecords = () => {
   const [selTours, setSelTours] = useState([]);
   const [tourQ, setTourQ] = useState("");
   const [showDrop, setShowDrop] = useState(false);
-  const [from, setFrom] = useState("");
+  // Default: inniku mattum (Date filter la "Today")
+  const [from, setFrom] = useState(() => dayKey(new Date()));
   // Day box select → keezha table la andha naal mattum (IRCTC date strip maadhiri)
   const [selDay, setSelDay] = useState("");
   // Date dropdown la "Custom" select pannaa dhaan From / To theriyum
   const [customRange, setCustomRange] = useState(false);
-  const [to, setTo] = useState("");
+  const [to, setTo] = useState(() => dayKey(new Date()));
   const [viewerIndex, setViewerIndex] = useState(null);
   const [visibleCount, setVisibleCount] = useState(50);
   // "asc" = oldest date first (default), "desc" = newest first.
@@ -838,7 +839,9 @@ const PaymentRecords = () => {
     return out;
   }, [visible]);
 
-  const hasFilters = search || type || source || selTours.length || from || to || selDay;
+  // Default "Today" filter ah kanakku edukkaadhu (Clear all filters / leave popup ku)
+  const isDefaultDay = !customRange && from === todayKey && to === todayKey;
+  const hasFilters = search || type || source || selTours.length || ((from || to) && !isDefaultDay) || selDay;
   const clearFilters = () => {
     setSelDay("");
     setCustomRange(false);
@@ -847,8 +850,8 @@ const PaymentRecords = () => {
     setSource("");
     setSelTours([]);
     setTourQ("");
-    setFrom("");
-    setTo("");
+    setFrom(todayKey);
+    setTo(todayKey);
   };
 
   // PDF — ippo podra filters padi ELLAA rows um (Show more pannaadhadhu kooda)
@@ -1292,7 +1295,11 @@ const PaymentRecords = () => {
               <FileImage className="w-10 h-10 mx-auto mb-3 text-[#B9C9C1]" />
               <p className="font-semibold">No payment screenshots match</p>
               <p className="text-sm text-[#4B5F57] mt-1">
-                {hasFilters ? "Change or clear the filters to see more." : "Payment screenshots will show here once they are uploaded."}
+                {hasFilters
+                  ? "Change or clear the filters to see more."
+                  : isDefaultDay
+                    ? "No payments uploaded today. Pick All dates in the Date filter to see older ones."
+                    : "Payment screenshots will show here once they are uploaded."}
               </p>
             </div>
           ) : (
