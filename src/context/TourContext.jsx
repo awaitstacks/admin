@@ -3064,6 +3064,7 @@ const TourContextProvider = (props) => {
         call("patch", `${B}/queries/${id}/replies/${replyId}`, { data: typeof message === "string" ? { message } : message }),
       deleteReply: (id, replyId) =>
         call("delete", `${B}/queries/${id}/replies/${replyId}`),
+      reactReply: (id, replyId, emoji) => call("patch", `${B}/queries/${id}/replies/${replyId}/react`, { data: { emoji } }), // 👍 ❤️ on / off
 
       myEditHistory: (params) => call("get", `${B}/queries/edit-history/mine`, { params: clean(params) }),
 

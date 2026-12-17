@@ -1514,6 +1514,7 @@ const TourAdminContextProvider = (props) => {
       editReply: (id, replyId, message) =>
         call("patch", `${B}/queries/${id}/replies/${replyId}`, { data: typeof message === "string" ? { message } : message }),
       deleteReply: (id, replyId) => call("delete", `${B}/queries/${id}/replies/${replyId}`),
+      reactReply: (id, replyId, emoji) => call("patch", `${B}/queries/${id}/replies/${replyId}/react`, { data: { emoji } }), // 👍 ❤️ on / off
       // Edit history (before / after)
       getEditHistory: (params) => call("get", `${B}/queries/edit-history`, { params: clean(params) }),
 
